@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hammer and Nails</title>
+<meta name="claude:search" content="A clickable mock-up of a helper team's public page for home-help projects such as yard cleanup and small repairs. Visitors pick their name, browse projects with task lists, instructions and notes, read and post on a bulletin board, look up helpers by skill and tools, edit their own skills and tools, see a shelf of lendable tools, and join through a volunteer sign-up tab, with a yes or no confirmation before each save. Looks like a work-crew job board with a denim header, pine-colored task chips and orange highlights.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, warm and practical: a volunteer crew's job board
+   IDEA the clipboard on the church workshop wall: job sheets, sign-up lines, notes in the margin
+   PICTURE the working board itself: project list beside the open job sheet
+   COLOUR white ground, work-denim header field, pine-wood chips, safety-orange accent
+   TYPE Archivo 800 for headings, Archivo for text
+   LAYOUT laptop: list left, open job sheet right; phone: list, tap opens the sheet with Back */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1520);--ink:light-dark(#17202e,#eef1f6);--muted:light-dark(#566072,#a7b1c2);
+--denim:light-dark(#1f4e8c,#18345c);--denim2:light-dark(#173d6f,#122844);--pine:light-dark(#f4ddb2,#3b301f);--pineink:light-dark(#5a3d0f,#f4ddb2);
+--or:light-dark(#d9530a,#ff8a45);--line:light-dark(#dde2ea,#2a3546);--card:light-dark(#ffffff,#151d2b);--soft:light-dark(#f4f6f9,#1a2333);--ok:light-dark(#2f7a4b,#6fcf97);--red:light-dark(#c62828,#ff6b6b);--claim:light-dark(#e2b100,#ffd84d);--claimbg:light-dark(#fff8db,#2a2610)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.08;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.top{background:var(--denim);color:#fff;padding:16px max(4vw,16px) 0}
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;max-width:1240px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.01em}
+.logo svg{width:40px;height:40px;flex:none}
+.wn{font-size:13px;font-weight:500;background:rgb(255 255 255/.14);padding:2px 8px;border-radius:99px}
+.me{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:15px}
+.me b{white-space:nowrap}
+.ghost{background:transparent;border:1.5px solid rgb(255 255 255/.5);color:#fff;border-radius:8px;padding:8px 12px;min-height:44px}
+.hero{max-width:1240px;margin:0 auto;padding:22px 0 20px;display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.hero h1{font-size:clamp(30px,4.4vw,46px);text-wrap:balance;max-width:22ch}
+.hero p{margin:6px 0 0;max-width:52ch;color:#dbe5f3}
+.tally{display:flex;gap:10px;flex-wrap:wrap}
+.tally div{background:var(--denim2);border-radius:10px;padding:10px 14px;min-width:96px}
+.tally b{display:block;font-size:28px;font-weight:800;line-height:1}
+.tally span{font-size:13px;color:#cfdbec}
+.tabs{max-width:1240px;margin:0 auto;display:flex;gap:4px;overflow-x:auto}
+.tabs button{background:transparent;color:#dbe5f3;border:0;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:600;white-space:nowrap;min-height:44px}
+.tabs button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+main{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 40px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+.list{display:grid;gap:12px}
+.pc{text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:8px;width:100%}
+.pc:hover{border-color:var(--muted)}
+.pc[aria-current=true]{border-color:var(--or);box-shadow:0 0 0 1px var(--or)}
+.pc h3{font-size:19px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:14px;color:var(--muted)}
+.meta span{white-space:nowrap}
+.chip{display:inline-block;background:var(--pine);color:var(--pineink);font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.st{font-size:13px;font-weight:700;white-space:nowrap}
+.st.need{color:var(--or)}.st.full{color:var(--denim)}.st.done{color:var(--ok)}
+:root[data-theme=dark] .st.full{color:#8fb4e8}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .st.full{color:#8fb4e8}}
+.prog{height:8px;background:var(--soft);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--or);border-radius:99px}
+.sheet{background:var(--card);border:1.5px solid var(--line);border-radius:16px;overflow:hidden;position:sticky;top:12px}
+.sh{background:var(--pine);color:var(--pineink);padding:20px 22px}
+.sh h2{font-size:clamp(24px,3vw,32px);color:var(--ink)}
+:root .sh h2{color:light-dark(#2b1d06,#fff3dc)}
+.sh .meta{color:var(--pineink);margin-top:8px}
+.sh .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.btn{background:var(--or);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;min-height:44px}
+.btn2{background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:9px 14px;font-weight:600;min-height:44px}
+.sec{padding:18px 22px;border-top:1.5px solid var(--line)}
+.sec h3{font-size:18px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sec h3 small{font-size:14px;font-weight:500;color:var(--muted)}
+.tasks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.task{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;background:var(--soft);border-radius:10px;padding:6px 10px 6px 6px;border:2px solid var(--red)}
+.task.c{border-color:var(--claim);background:var(--claimbg)}.task.d{border-color:var(--ok)}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:-4px 0 10px}.key span::before{content:'';display:inline-block;width:12px;height:12px;border-radius:3px;border:2px solid;margin-right:6px;vertical-align:-2px}.key .o::before{border-color:var(--red)}.key .c::before{border-color:var(--claim)}.key .d::before{border-color:var(--ok)}
+.ck{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;color:#fff}
+.task.d .ck{background:var(--ok);border-color:var(--ok)}
+.task.d .tt{text-decoration:line-through;color:var(--muted)}
+.tw{font-size:13px;color:var(--muted)}
+.claim{background:transparent;border:1.5px dashed var(--or);color:var(--or);border-radius:8px;padding:6px 10px;font-weight:700;font-size:14px;min-height:40px;white-space:nowrap}
+.who{font-size:13px;font-weight:600;white-space:nowrap}
+.add{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.add input,.add textarea{flex:1 1 220px;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.add textarea{min-height:70px;resize:vertical;flex-basis:100%}
+.ins{margin:0;padding-left:20px;display:grid;gap:6px}
+.kit{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.notes{display:grid;gap:10px}
+.note{border-left:3px solid var(--or);padding:2px 0 2px 12px}
+.note .tw b{color:var(--ink)}
+.priv{font-size:14px;color:var(--muted);background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:10px}
+.log{border-top:1.5px solid var(--line);padding-top:16px;padding-bottom:32px}
+.view[hidden]{display:none!important}
+.wrap,main{box-sizing:content-box}
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 32px}
+.log.wrap{padding-top:16px}
+.filters{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.filters button{background:var(--soft);color:var(--ink);border:1.5px solid var(--line);border-radius:99px;padding:8px 14px;font-weight:600;min-height:44px;font-size:15px}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.vhead{margin-bottom:16px}.vhead h2{font-size:clamp(26px,3vw,34px)}.vhead p{margin:4px 0 0;color:var(--muted)}
+.two{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:24px;align-items:start}
+.posts{display:grid;gap:12px}
+.post{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px 18px}
+.post.pin{background:var(--pine);color:var(--pineink);border-color:transparent}
+.post h3{font-size:19px;margin:4px 0 6px;color:var(--ink)}
+.post.pin h3{color:light-dark(#2b1d06,#fff3dc)}
+.post p{margin:0}
+.formframe{width:100%;min-height:1200px;border:0;border-radius:14px;background:#fff}
+.fields{margin:8px 0 0;padding-left:20px}.fields li{margin:4px 0}
+.panel{background:var(--soft);border-radius:14px;padding:16px 18px;display:grid;gap:8px;margin-top:16px}
+.two .panel{margin-top:0;position:sticky;top:12px}
+.panel h3{font-size:18px}
+.panel label{font-size:14px;font-weight:600}
+.panel input,.panel textarea,.panel select{font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
+.panel textarea{min-height:110px;resize:vertical}
+.panel.add{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.panel.add h3{flex-basis:100%}.panel.add input,.panel.add select{flex:1 1 220px}
+.tbl{width:100%;border-collapse:collapse;background:var(--card)}
+.tbl th{text-align:left;font-size:14px;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1.5px solid var(--line)}
+.tbl td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl td .chip{margin:0 4px 4px 0}
+.tbl tr.me td{background:color-mix(in srgb,var(--or) 8%,transparent)}
+.ok{color:var(--ok);font-weight:600}.out{color:var(--or);font-weight:600}
+.lend{display:inline-block;font-size:12px;font-weight:700;color:var(--ok);margin-left:6px;white-space:nowrap}
+.needs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.needs h4{margin:0 0 6px;font-size:14px;color:var(--muted)}
+.needs ul{margin:0;padding-left:18px}.needs li{margin:2px 0}
+@media(max-width:600px){.needs{grid-template-columns:minmax(0,1fr)}}
+.sent{font-size:13px;margin-top:8px;font-weight:600;color:var(--ok)}.sent.wait{color:var(--or)}
+.mine{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.mine li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px}
+.mine li b{flex:1 1 auto}
+.mine label{display:flex;align-items:center;gap:6px;font-size:14px;margin:0}
+.mine input[type=checkbox],.addrow input[type=checkbox]{width:20px;height:20px;min-height:0}
+.addrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.addrow input[type=text],.addrow select{flex:1 1 180px;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
+.addrow label{display:flex;align-items:center;gap:6px;font-size:14px;margin:0}
+.x{background:transparent;border:1.5px solid var(--line);border-radius:8px;min-height:36px;padding:4px 10px;font-weight:600;color:var(--muted)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.two .panel{position:static}}
+.log h3{font-size:18px;margin-bottom:8px}
+.log ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:15px}
+.log li span{color:var(--muted);white-space:nowrap}
+.back{display:none}
+footer{background:var(--denim);color:#dbe5f3;padding:22px max(4vw,16px);font-size:15px}
+footer div{max-width:1240px;margin:0 auto;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer b{color:#fff}
+.scrim{position:fixed;inset:0;background:rgb(10 16 28/.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.scrim.on{display:flex}
+.dlg{background:var(--card);color:var(--ink);border-radius:16px;width:min(460px,100%);max-height:calc(100% - 32px);overflow:auto;padding:22px;box-shadow:0 20px 50px rgb(0 0 0/.3)}
+.dlg h2{font-size:26px;margin-bottom:6px}
+.dlg p{margin:0 0 12px;color:var(--muted)}
+.dlg input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);margin-bottom:10px}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:300px;overflow:auto;padding:2px}
+.names button{text-align:left;background:var(--soft);color:var(--ink);border:1.5px solid transparent;border-radius:10px;padding:10px 12px;min-height:44px}
+.names button:hover{border-color:var(--or)}
+.names small{display:block;color:var(--muted);font-size:13px}
+.chg{background:var(--pine);color:var(--pineink);border-radius:10px;padding:12px 14px;margin:6px 0 14px;font-weight:600}
+.dlg .row{display:flex;gap:10px;flex-wrap:wrap}
+.dlg .row button{flex:1 1 140px}
+.lnk{background:none;border:0;color:var(--or);text-decoration:underline;padding:8px 0;min-height:44px}
+.empty{color:var(--muted);padding:24px;text-align:center;border:1.5px dashed var(--line);border-radius:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none;z-index:10}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.sheet{position:static}main.open .list,main.open .filters{display:none}main:not(.open) .sheet{display:none}.back{display:inline-block;margin-bottom:12px}}
+@media(max-width:600px){.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding-bottom:8px}.tabs button{border-radius:10px;background:rgb(255 255 255/.1)}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:4px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--muted);font-weight:600}.stack td:empty{display:none}.hero{padding-top:14px}.tally div{min-width:0;flex:1}.me{margin-left:0;width:100%}.task{grid-template-columns:44px minmax(0,1fr)}.task>:last-child{grid-column:2}.sec,.sh{padding:16px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <div class="logo">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="9" fill="#f4ddb2"/><rect x="18" y="12" width="5" height="22" rx="2" fill="#8a5a1c"/><rect x="10" y="7" width="20" height="8" rx="2" fill="#2b3444"/><rect x="10" y="7" width="20" height="3" rx="1.5" fill="#56627a"/><rect x="31" y="20" width="2.4" height="13" fill="#d9530a"/><rect x="29" y="18.5" width="6.4" height="2.4" rx="1" fill="#d9530a"/></svg>
+      Hammer and Nails <span class="wn">working name</span>
+    </div>
+    <div class="me">Working as <b id="meName">nobody yet</b> <button class="ghost" id="switchBtn" type="button">Switch name</button></div>
+  </div>
+  <div class="hero">
+    <div>
+      <h1>Helping hands for church families' homes</h1>
+      <p>Yard work, cleanup, small repairs and upkeep. Pick a project, claim a task, and leave a note for the next crew.</p>
+    </div>
+    <div class="tally" id="tally"></div>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+</header>
+
+<main id="main" class="view" data-v="projects">
+  <div class="filters" id="filters" role="group" aria-label="Filter projects"></div>
+  <section aria-label="Projects"><div class="list" id="list"></div></section>
+  <section aria-label="Project details"><button class="btn2 back" id="backBtn" type="button">← All projects</button><div id="sheet"></div></section>
+</main>
+
+<div class="view wrap" data-v="board">
+  <div class="vhead"><h2>Bulletin board</h2><p>Announcements for every helper. Approved posts are also sent by email or text.</p></div>
+  <div class="two">
+    <div class="posts" id="posts"></div>
+    <form class="panel" id="postForm"><h3>Post an update</h3>
+      <label for="postTitle">Headline</label><input id="postTitle" maxlength="80" placeholder="Short and clear">
+      <label for="postText">Message</label><textarea id="postText" placeholder="What does the team need to know?"></textarea>
+      <button class="btn" type="submit">Post it</button>
+      <p class="tw" style="margin:0">Once an admin approves it, your post goes out to every helper by email, text or both, whichever each person chose.</p></form>
+  </div>
+</div>
+
+<div class="view wrap" data-v="people">
+  <div class="vhead"><h2>Helpers</h2><p>Who can help, what they're good at, and the tools they have. <span class="lend">Will lend</span> means they're happy to loan it out.</p></div>
+  <div class="filters" id="skillF" role="group" aria-label="Filter by skill"></div>
+  <div class="scroll"><table class="stack tbl"><thead><tr><th>Helper</th><th>Skills</th><th>Tools</th><th>Usually free</th></tr></thead><tbody id="ppl"></tbody></table></div>
+  <p class="tw" style="margin-top:12px">To change your own skills or tools, open <a href="#me">My info</a>.</p>
+</div>
+
+<div class="view wrap" data-v="me">
+  <div class="vhead"><h2>My info</h2><p>Keep your skills and tools up to date. Changes save to the helper list right away.</p></div>
+  <div id="meBox"></div>
+</div>
+
+<div class="view wrap" data-v="tools">
+  <div class="vhead"><h2>Tool shelf</h2><p>Church-owned tools, plus tools helpers have marked as willing to lend. To ask about one, contact its owner.</p></div>
+  <div class="scroll"><table class="stack tbl"><thead><tr><th>Tool</th><th>Belongs to</th></tr></thead><tbody id="tl"></tbody></table></div>
+  <p class="tw" style="margin-top:12px">Have a tool to lend? Add it in <a href="#me">My info</a> and check "Willing to lend".</p>
+</div>
+
+<div class="view wrap" data-v="signup">
+  <div class="vhead"><h2>Join the team</h2><p>New here? Tell us how you'd like to help. Will E. (coordinator) will add you to the helper list so you can start saving changes.</p></div>
+  <div id="formBox"></div>
+</div>
+
+<section class="wrap log"><h3>Recent changes</h3><ul id="log"></ul></section>
+
+<footer><div><span>Part of the Eastside Care Team. Questions? Ask <b>Will E.</b>, coordinator.</span><span>Sample data for this mock-up. Changes reset when the page reloads.</span></div></footer>
+
+<div class="scrim" id="nameDlg" role="dialog" aria-modal="true" aria-labelledby="nameH">
+  <div class="dlg">
+    <h2 id="nameH">Who's helping today?</h2>
+    <p id="nameP">Pick your name so the team knows who made each change.</p>
+    <input id="nameQ" type="search" placeholder="Type to find your name" autocomplete="off" aria-label="Find your name">
+    <div class="names" id="names"></div>
+    <button class="lnk" id="notListed" type="button">I'm not on the list</button>
+    <p id="notMsg" hidden>No problem. <a href="#signup" id="toSignup">Fill out the sign-up form</a> and Will E. (coordinator) will add you, so you show up here next time.</p>
+  </div>
+</div>
+
+<div class="scrim" id="okDlg" role="dialog" aria-modal="true" aria-labelledby="okH">
+  <div class="dlg">
+    <h2 id="okH">Save this change?</h2>
+    <div class="chg" id="okWhat"></div>
+    <p>Saving as <b id="okWho"></b>. <button class="lnk" id="okSwitch" type="button">Not you?</button></p>
+    <div class="row"><button class="btn" id="okYes" type="button">Yes, save</button><button class="btn2" id="okNo" type="button">No, let me fix it</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Tools: a name, or [name, true] when the helper is willing to lend it.
+const P=(f,l,n,sk,br,av)=>({f,l,n,sk,tl:br.map(x=>Array.isArray(x)?{t:x[0],lend:true}:{t:x,lend:false}),av});
+const people=[
+ P('Will','E','',['Organizing','Yard work'],[['Pickup truck',true]],'Sat mornings'),
+ P('Mike','H','Pastor Mike',['Carpentry','Repairs'],[['Drill set',true],'Stud finder'],'Weekdays after 3'),
+ P('Mike','H','Mikey',['Heavy lifting','Yard work'],[],'Saturdays'),
+ P('Dave','R','',['Yard work','Hauling'],['Pickup truck',['Rakes',true]],'Saturdays'),
+ P('Sarah','B','',['Painting','Yard work'],[['Hedge trimmer',true]],'Sat afternoons'),
+ P('Tom','K','Big Tom',['Heavy lifting','Hauling'],[['Leaf blower',true],['Utility trailer',true]],'Most Saturdays'),
+ P('Tom','K','Tommy',['Yard work'],[],'Sundays after church'),
+ P('Linda','M','',['Organizing','Cleaning'],[['Shop vac',true]],'Weekday mornings'),
+ P('Carlos','G','',['Plumbing (minor)','Repairs'],[['Extension ladder, 24 ft',true]],'Saturdays'),
+ P('Jen','W','',['Painting','Cleaning'],[],'Weekends'),
+ P('Ray','P','',['Carpentry','Electrical (licensed)'],[['Circular saw',true],'Miter saw'],'By request'),
+ P('Grace','T','',['Organizing','Painting'],[],'Sat mornings')];
+const skills=['Carpentry','Repairs','Yard work','Painting','Plumbing (minor)','Electrical (licensed)','Heavy lifting','Hauling','Cleaning','Organizing'];
+// Church-owned tools. Helper tools marked "willing to lend" are added to the shelf automatically.
+const churchTools=['6 ft step ladder','Wheelbarrow','Leaf rakes (6)','Contractor bags and gloves'];
+const posts=[
+ {pin:1,sent:'Dec 6',by:'Will E.',when:'Dec 6',title:'Welcome to Hammer and Nails',text:'This is where we post projects, sign up for tasks, and keep each other in the loop. Pick your name each time you visit so we know who did what. Add your skills and tools under My info.'},
+ {sent:'Dec 7',by:'Pastor Mike',when:'Dec 7',title:'Men\'s group workday, Saturday Dec 12',text:'We are splitting into two crews: leaf cleanup in the morning and gutters after lunch. Coffee and donuts in the church lot at 8:45.'},
+ {by:'Linda M.',when:'Dec 7',title:'Donated: a box of work gloves',text:'A family in the congregation dropped off 20 pairs of gloves. They are on the top shelf of the church shed.'}];
+let skillF='';
+// Shown everywhere on the page: nickname if they gave one, otherwise first name + last initial.
+const label=p=>p.n||(p.f+' '+p.l+'.');
+const full=p=>p.f+' '+p.l+'.'+(p.n?' '+p.n:'');
+let me=null;
+const T=(text,by,done,doneBy)=>({text,by:by||'',done:!!done,doneBy:doneBy||''});
+const projects=[
+ {id:'leaves',title:'Fall leaf cleanup',home:'Martha K.',area:'Near the church',date:'Sat, Dec 12',time:'9 to 11:30 AM',type:'Yard work',need:5,crew:['Dave R.','Sarah B.','Big Tom'],
+  tasks:[T('Rake front yard and side beds','Dave R.'),T('Blow leaves off driveway and porch','Big Tom'),T('Bag leaves and set at curb (about 20 bags)'),T('Clear gutters over the back porch (ladder needed)'),T('Trim back the two front hedges','Sarah B.')],
+  ins:['Meet in the church lot at 8:45 AM to carpool.','Martha uses a walker. Keep the walkway clear while you work.','Leaf bags are provided. Bring your own rake and gloves.','Ladder work is two people at all times: one climbs, one holds.'],
+  nd:{tools:['Rakes','Leaf blower','6 ft ladder','Hedge trimmer'],skills:['Yard work','Ladder work (two people)'],supplies:['Leaf bags (provided)','Work gloves']},
+  notes:[{by:'Will E.',when:'Dec 6',text:'Martha says the city leaf pickup is Monday, so bags at the curb by Saturday noon is perfect.'},{by:'Dave R.',when:'Dec 7',text:'I can bring my truck if anything needs to go to the dump.'}]},
+ {id:'rail',title:'Loose stair railing and grab bars',home:'Bob and Ellen T.',area:'East side',date:'Sat, Dec 19',time:'10 AM to noon',type:'Repairs',need:2,crew:['Pastor Mike'],
+  tasks:[T('Re-anchor basement stair railing into studs','Pastor Mike'),T('Install two grab bars in main bathroom'),T('Pick up grab bars and anchors (receipt to Will)')],
+  ins:['Experienced drill and stud-finder users only for the grab bars.','Ellen will show you exactly where she wants the bars.','Turn off the bathroom light circuit before drilling near the outlet.'],
+  nd:{tools:['Drill and bits','Stud finder','Level','Tile bit'],skills:['Carpentry','Repairs'],supplies:['2 grab bars','Wall anchors','Longer railing screws']},
+  notes:[{by:'Pastor Mike',when:'Dec 5',text:'Walked through with Bob. Railing brackets are pulled out of drywall, not studs. Easy fix with longer screws.'}]},
+ {id:'garage',title:'Garage clean-out and haul away',home:'Jim P.',area:'North side',date:'Sat, Jan 9',time:'9 AM to 1 PM',type:'Cleanup',need:6,crew:[],
+  tasks:[T('Sort items into keep, donate, trash with Jim'),T('Load donations for the thrift store'),T('Haul trash load to the transfer station'),T('Sweep floor and hang tools on wall rack')],
+  ins:['Jim makes every keep or toss call. Ask before moving anything out.','Wear closed-toe shoes. There are old paint cans to set aside.','We need at least one pickup truck or trailer.'],
+  nd:{tools:['Pickup or trailer','Push broom'],skills:['Heavy lifting','Hauling'],supplies:['Contractor bags','Work gloves']},
+  notes:[]},
+ {id:'gutter',title:'Gutter clean-out',home:'Gladys W.',area:'Near the church',date:'Sat, Dec 12',time:'1 to 2 PM',type:'Upkeep',need:2,crew:['Carlos G.','Jen W.'],
+  tasks:[T('Clean front and back gutters','Carlos G.'),T('Check downspout by garage for clogs','Jen W.')],
+  ins:['Two people on every ladder.','Gladys asked that we knock on the side door, not the front.'],
+  nd:{tools:['Extension ladder','Gutter scoop','Bucket','Garden hose'],skills:['Ladder work (two people)'],supplies:[]},
+  notes:[{by:'Carlos G.',when:'Dec 7',text:'I have the extension ladder covered.'}]},
+ {id:'ramp',title:'Porch ramp touch-up',home:'Ruth A.',area:'South side',date:'Sat, Nov 21',time:'Done',type:'Repairs',need:3,crew:['Ray P.','Grace T.','Will E.'],
+  tasks:[T('Replace two soft deck boards','Ray P.',1,'Ray P.'),T('Add grip strips to ramp','Grace T.',1,'Grace T.'),T('Tighten handrail bolts','Will E.',1,'Will E.')],
+  ins:['Finished. Kept for the record.'],nd:{tools:['Circular saw','Drill'],skills:['Carpentry'],supplies:['Deck boards','Grip tape']},
+  notes:[{by:'Grace T.',when:'Nov 21',text:'All done. Ruth sent cookies for everyone!'}]}];
+const log=[{by:'Dave R.',what:'claimed "Rake front yard and side beds" on Fall leaf cleanup',when:'Dec 7'},{by:'Carlos G.',what:'added a note on Gutter clean-out',when:'Dec 7'},{by:'Will E.',what:'posted Garage clean-out and haul away',when:'Dec 6'}];
+const filt=[['all','All projects'],['need','Needs helpers'],['full','Crew full'],['done','Finished']];
+const views=[['projects','Projects'],['board','Bulletin board'],['people','Helpers'],['tools','Tool shelf'],['me','My info'],['signup','Join the team']];
+// Paste the Google Form's embed link here (Send > <> > copy the src link). Leave empty to show the placeholder.
+const FORM_URL='';
+let tab='all',cur='leaves',view='projects';
+const status=p=>p.tasks.every(t=>t.done)?'done':p.crew.length>=p.need?'full':'need';
+const stTxt={need:'Needs helpers',full:'Crew full',done:'Finished'};
+const nowTxt=()=>{const d=new Date();return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+', '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
+const check='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function renderTop(){
+  const open=projects.filter(p=>status(p)!=='done');
+  const openTasks=open.reduce((a,p)=>a+p.tasks.filter(t=>!t.by&&!t.done).length,0);
+  $('tally').innerHTML=[[people.length,'helpers'],[open.length,'open projects'],[openTasks,'unclaimed tasks']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('');
+  $('tabs').innerHTML=views.map(([k,l])=>`<button type="button" data-view="${k}" aria-pressed="${view===k}">${l}</button>`).join('');
+  $('filters').innerHTML=filt.map(([k,l])=>`<button type="button" data-tab="${k}" aria-pressed="${tab===k}">${l}</button>`).join('');
+  document.querySelectorAll('.view').forEach(v=>v.hidden=v.dataset.v!==view);
+  $('meName').textContent=me?label(me):'nobody yet';
+}
+function renderList(){
+  const ps=projects.filter(p=>tab==='all'||status(p)===tab);
+  $('list').innerHTML=ps.length?ps.map(p=>{const s=status(p),d=p.tasks.filter(t=>t.done).length;
+   return `<button class="pc" type="button" data-p="${p.id}" aria-current="${p.id===cur}">
+    <div class="meta"><span class="chip">${esc(p.type)}</span><span class="st ${s}">${stTxt[s]}</span></div>
+    <h3>${esc(p.title)}</h3>
+    <div class="meta"><span>${esc(p.date)}</span><span>${esc(p.home)}, ${esc(p.area)}</span><span><b>${p.crew.length}</b> ${p.crew.length===1?'helper':'helpers'}</span></div>
+    <div class="prog" aria-label="${d} of ${p.tasks.length} tasks done"><i style="width:${p.tasks.length?d/p.tasks.length*100:0}%"></i></div>
+    <div class="tw">${d} of ${p.tasks.length} tasks done</div></button>`}).join(''):'<div class="empty">No projects here right now.</div>';
+}
+function renderSheet(){
+  const p=projects.find(x=>x.id===cur);if(!p){$('sheet').innerHTML='';return}
+  const s=status(p),mine=me&&p.crew.includes(label(me));
+  $('sheet').innerHTML=`<article class="sheet">
+   <div class="sh"><div class="meta" style="margin:0 0 8px"><span class="chip" style="background:var(--card)">${esc(p.type)}</span><span class="st ${s}">${stTxt[s]}</span></div>
+    <h2>${esc(p.title)}</h2>
+    <div class="meta"><span><b>${esc(p.date)}</b></span><span>${esc(p.time)}</span><span>For ${esc(p.home)}, ${esc(p.area)}</span></div>
+    <div class="row">${s==='done'?'':mine?`<button class="btn2" type="button" data-act="leave">I can't make it</button>`:`<button class="btn" type="button" data-act="join">I can help</button>`}
+     <span class="tw" style="color:var(--pineink)">${p.crew.length} ${p.crew.length===1?'helper':'helpers'} (hoping for ${p.need}): ${p.crew.length?p.crew.map(esc).join(', '):'nobody yet'}</span></div></div>
+   <div class="sec"><h3>Tasks <small>${p.tasks.filter(t=>t.done).length} of ${p.tasks.length} done</small></h3>
+    <div class="key"><span class="o">Open</span><span class="c">Claimed</span><span class="d">Done</span></div><ul class="tasks">${p.tasks.map((t,i)=>`<li class="task ${t.done?'d':t.by?'c':'o'}">
+     <button class="ck" type="button" data-act="done" data-i="${i}" aria-label="${t.done?'Mark not done':'Mark done'}: ${esc(t.text)}">${t.done?check:''}</button>
+     <div><div class="tt">${esc(t.text)}</div>${t.done?`<div class="tw">Done by ${esc(t.doneBy)}</div>`:''}</div>
+     ${t.by?`<span class="who">${esc(t.by)}</span>`:t.done?'':`<button class="claim" type="button" data-act="claim" data-i="${i}">I'll do it</button>`}</li>`).join('')}</ul>
+    ${s==='done'?'':`<form class="add" data-form="task"><input id="newTask" placeholder="Add a task" aria-label="New task"><button class="btn2" type="submit">Add task</button></form>`}</div>
+   <div class="sec"><h3>Instructions</h3><ol class="ins">${p.ins.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+    <div class="priv">Once you sign up, the coordinator sends you the street address and the homeowner's phone number by email or text, whichever you prefer. They are never posted here.</div></div>
+   <div class="sec"><h3>What's needed</h3><div class="needs">${[['Tools','tools'],['Skills','skills'],['Supplies','supplies']].map(([h,k])=>`<div><h4>${h}</h4>${p.nd[k].length?`<ul>${p.nd[k].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<div class="tw">None</div>'}</div>`).join('')}</div></div>
+   <div class="sec"><h3>Notes <small>${p.notes.length}</small></h3>
+    <div class="notes">${p.notes.length?p.notes.map(n=>`<div class="note"><div class="tw"><b>${esc(n.by)}</b> · ${esc(n.when)}</div><div>${esc(n.text)}</div></div>`).join(''):'<div class="tw">No notes yet. Be the first.</div>'}</div>
+    <form class="add" data-form="note"><textarea id="newNote" placeholder="Leave a note for the crew" aria-label="New note"></textarea><button class="btn2" type="submit">Add note</button></form></div>
+  </article>`;
+}
+function renderLog(){$('log').innerHTML=log.slice(0,6).map(l=>`<li><b>${esc(l.by)}</b> ${esc(l.what)} <span>· ${esc(l.when)}</span></li>`).join('')}
+function renderBoard(){
+  const ps=[...posts.filter(p=>p.pin),...posts.filter(p=>!p.pin).reverse()];
+  $('posts').innerHTML=ps.map(p=>`<article class="post${p.pin?' pin':''}"><div class="tw"${p.pin?' style="color:inherit"':''}>${p.pin?'<b>Pinned</b> · ':''}<b>${esc(p.by)}</b> · ${esc(p.when)}</div><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p><div class="sent${p.sent?'':' wait'}">${p.sent?'Sent to all helpers by email and text · '+esc(p.sent):'Waiting for admin approval before it is sent'}</div></article>`).join('');
+}
+function renderPeople(){
+  $('skillF').innerHTML=[['','Everyone'],...skills.map(k=>[k,k])].map(([k,l])=>`<button type="button" data-sk="${esc(k)}" aria-pressed="${skillF===k}">${esc(l)}</button>`).join('');
+  const L=me?label(me):'';
+  $('ppl').innerHTML=people.filter(p=>!skillF||p.sk.includes(skillF)).map(p=>`<tr${label(p)===L?' class="me"':''}><td data-l="Helper"><b>${esc(label(p))}</b></td>
+   <td data-l="Skills">${p.sk.map(k=>`<span class="chip">${esc(k)}</span>`).join('')}</td>
+   <td data-l="Tools">${p.tl.length?p.tl.map(x=>`<div>${esc(x.t)}${x.lend?'<span class="lend">Will lend</span>':''}</div>`).join(''):'<span class="tw">Hands only</span>'}</td><td data-l="Usually free">${esc(p.av)}</td></tr>`).join('');
+}
+function renderMe(){
+  if(!me){$('meBox').innerHTML=`<div class="panel"><h3>Who are you?</h3><p>Pick your name to see and edit your info.</p><div><button class="btn" type="button" data-me="pick">Pick my name</button></div></div>`;return}
+  const left=skills.filter(k=>!me.sk.includes(k));
+  $('meBox').innerHTML=`<div class="two">
+   <div>
+    <div class="sec" style="padding:0 0 20px"><h3>My skills</h3>
+     ${me.sk.length?`<ul class="mine">${me.sk.map((k,i)=>`<li><b>${esc(k)}</b><button class="x" type="button" data-me="rmsk" data-i="${i}" aria-label="Remove ${esc(k)}">Remove</button></li>`).join('')}</ul>`:'<p class="tw">No skills yet.</p>'}
+     <form class="addrow" id="meSkill" style="margin-top:10px"><select id="meSkillPick" aria-label="Skill to add">${left.map(k=>`<option>${esc(k)}</option>`).join('')}</select>
+      <input type="text" id="meSkillOther" placeholder="Or type your own" aria-label="Or type your own skill"><button class="btn2" type="submit">Add skill</button></form></div>
+    <div class="sec" style="padding:0"><h3>My tools</h3>
+     ${me.tl.length?`<ul class="mine">${me.tl.map((x,i)=>`<li><b>${esc(x.t)}</b><label><input type="checkbox" data-me="lend" data-i="${i}"${x.lend?' checked':''}> Willing to lend</label><button class="x" type="button" data-me="rmtl" data-i="${i}" aria-label="Remove ${esc(x.t)}">Remove</button></li>`).join('')}</ul>`:'<p class="tw">No tools yet.</p>'}
+     <form class="addrow" id="meTool" style="margin-top:10px"><input type="text" id="meToolName" placeholder="e.g. Cordless drill" aria-label="Tool name"><label><input type="checkbox" id="meToolLend"> Willing to lend</label><button class="btn2" type="submit">Add tool</button></form></div>
+   </div>
+   <div class="panel"><h3>Contact info</h3><p style="margin:0">Your name, email, phone, street address and preferred contact methods (email, text or both) are private and never shown on this site.</p><p style="margin:0">To change them, use the <b>Edit my sign-up</b> link that was emailed to you when you joined, or ask Will E.</p></div>
+  </div>`;
+}
+function renderTools(){
+  const rows=[...churchTools.map(t=>({t,o:'Church shed'})),...people.flatMap(p=>p.tl.filter(x=>x.lend).map(x=>({t:x.t,o:label(p)})))];
+  $('tl').innerHTML=rows.map(x=>`<tr><td data-l="Tool"><b>${esc(x.t)}</b></td><td data-l="Belongs to">${esc(x.o)}</td></tr>`).join('');
+}
+function renderSignup(){$('formBox').innerHTML=FORM_URL?`<iframe class="formframe" src="${FORM_URL}" title="Helper sign-up form" loading="lazy">Loading the form…</iframe>`:`<div class="panel"><h3>Sign-up form coming soon</h3><p>The Google Form will appear here. Planned questions:</p><ul class="fields"><li>Prefix (Mr., Mrs., Ms., Dr., Pastor, Rev., or type your own)</li><li>First, middle and last name</li><li>Suffix (Jr., Sr., II, III, or type your own)</li><li>Nickname (optional). On this site you'll show as your nickname if you give one, otherwise first name and last initial</li><li>Email, mobile phone and street address</li><li>Preferred contact method: email, text, or both (check all that apply)</li><li>Skills (yard work, painting, carpentry, plumbing, electrical, hauling, other)</li><li>Tools or a truck you have, and whether you're willing to lend each one</li><li>When you're usually free</li><li>Anything we should know (physical limits, etc.)</li></ul></div>`}
+function render(){renderSignup();renderTop();renderList();renderSheet();renderBoard();renderPeople();renderMe();renderTools();renderLog();$('main').classList.toggle('open',projects.some(p=>p.id===location.hash.slice(1)))}
+
+let pending=null,draft={};
+function ask(what,apply,keep){pending={what,apply,keep};if(!me){openNames(true);return}showOk()}
+function showOk(){$('okWhat').textContent=pending.what;$('okWho').textContent=label(me);$('okDlg').classList.add('on');$('okYes').focus()}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)}
+function openNames(forSave){
+  $('nameP').textContent=forSave?'Before we save, who is making this change?':'Pick your name so the team knows who made each change.';
+  $('nameQ').value='';$('notMsg').hidden=true;drawNames();$('nameDlg').classList.add('on');$('nameQ').focus()}
+function drawNames(){
+  const q=$('nameQ').value.trim().toLowerCase();
+  $('names').innerHTML=people.map((p,i)=>[p,i]).filter(([p])=>!q||full(p).toLowerCase().includes(q)).map(([p,i])=>`<button type="button" data-n="${i}"><b>${esc(label(p))}</b></button>`).join('')||'<p>No match. Try a first name.</p>'}
+$('nameQ').addEventListener('input',drawNames);
+$('names').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;me=people[+b.dataset.n];$('nameDlg').classList.remove('on');render();if(pending)showOk();else toast('Welcome, '+(me.n||me.f)+'!')});
+$('notListed').addEventListener('click',()=>{$('notMsg').hidden=false});
+$('toSignup').addEventListener('click',()=>{$('nameDlg').classList.remove('on')});
+$('switchBtn').addEventListener('click',()=>{pending=null;openNames(false)});
+$('okSwitch').addEventListener('click',()=>{$('okDlg').classList.remove('on');openNames(true)});
+$('okYes').addEventListener('click',()=>{const by=label(me);pending.apply(by);log.unshift({by,what:pending.logTxt||pending.what.replace(/^./,c=>c.toLowerCase()),when:nowTxt()});pending=null;draft={};$('okDlg').classList.remove('on');render();toast('Saved')});
+$('okNo').addEventListener('click',()=>{$('okDlg').classList.remove('on');const k=pending&&pending.keep;pending=null;if(k){render();for(const [id,v] of Object.entries(draft)){const el=$(id);if(el)el.value=v}const el=$(k);if(el)el.focus()}else toast('Nothing saved')});
+
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b){view=b.dataset.view;location.hash=view==='projects'?'':view;render()}});
+$('filters').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;render()}});
+$('skillF').addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(b){skillF=b.dataset.sk;render()}});
+$('postForm').addEventListener('submit',e=>{e.preventDefault();const t=$('postTitle').value.trim(),v=$('postText').value.trim();if(!t||!v)return;draft.postTitle=t;draft.postText=v;
+  ask(`Post "${t}" to the bulletin board (it will be sent to helpers after admin approval)`,by=>{posts.push({by,when:nowTxt(),title:t,text:v});$('postTitle').value='';$('postText').value=''},'postTitle')});
+$('meBox').addEventListener('click',e=>{const b=e.target.closest('[data-me]');if(!b)return;const i=+b.dataset.i;
+  if(b.dataset.me==='pick')openNames(false);
+  if(b.dataset.me==='rmsk'){const k=me.sk[i];ask(`Remove "${k}" from your skills`,()=>{me.sk=me.sk.filter(x=>x!==k)})}
+  if(b.dataset.me==='rmtl'){const t=me.tl[i];ask(`Remove "${t.t}" from your tools`,()=>{me.tl=me.tl.filter(x=>x!==t)})}});
+$('meBox').addEventListener('change',e=>{const c=e.target.closest('[data-me="lend"]');if(!c)return;const t=me.tl[+c.dataset.i],v=c.checked;c.checked=!v;
+  ask(v?`Mark your ${t.t} as willing to lend`:`Mark your ${t.t} as not available to lend`,()=>{t.lend=v})});
+$('meBox').addEventListener('submit',e=>{e.preventDefault();
+  if(e.target.id==='meSkill'){const k=$('meSkillOther').value.trim()||$('meSkillPick').value;if(!k)return;if(me.sk.includes(k)){toast('Already on your list');return}
+    ask(`Add "${k}" to your skills`,()=>{me.sk.push(k);if(!skills.includes(k))skills.push(k)})}
+  if(e.target.id==='meTool'){const v=$('meToolName').value.trim(),l=$('meToolLend').checked;if(!v)return;draft.meToolName=v;
+    ask(`Add "${v}" to your tools${l?' (willing to lend)':''}`,()=>{me.tl.push({t:v,lend:l})},'meToolName')}});
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){cur=b.dataset.p;location.hash=cur;render();if(innerWidth<=860)scrollTo(0,$('main').offsetTop)}});
+$('backBtn').addEventListener('click',()=>{location.hash='';render()});
+$('sheet').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const p=projects.find(x=>x.id===cur),t=p.tasks[+b.dataset.i];
+  if(b.dataset.act==='join')ask(`Sign up for "${p.title}" on ${p.date}`,by=>{if(!p.crew.includes(by))p.crew.push(by)});
+  if(b.dataset.act==='leave')ask(`Take yourself off "${p.title}"`,by=>{p.crew=p.crew.filter(c=>c!==by);p.tasks.forEach(x=>{if(x.by===by&&!x.done)x.by=''})});
+  if(b.dataset.act==='claim')ask(`Claim the task "${t.text}"`,by=>{t.by=by;if(!p.crew.includes(by))p.crew.push(by)});
+  if(b.dataset.act==='done')ask(t.done?`Mark "${t.text}" as not done`:`Mark "${t.text}" as done`,by=>{t.done=!t.done;t.doneBy=t.done?by:'';if(t.done&&!t.by)t.by=by});
+});
+$('sheet').addEventListener('submit',e=>{
+  e.preventDefault();const p=projects.find(x=>x.id===cur);
+  if(e.target.dataset.form==='task'){const v=$('newTask').value.trim();if(!v)return;draft.newTask=v;ask(`Add the task "${v}" to ${p.title}`,()=>p.tasks.push(T(v)),'newTask')}
+  if(e.target.dataset.form==='note'){const v=$('newNote').value.trim();if(!v)return;draft.newNote=v;ask(`Add this note to ${p.title}: "${v}"`,by=>p.notes.push({by,when:nowTxt(),text:v}),'newNote')}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('okDlg').classList.contains('on'))$('okNo').click()});
+const route=()=>{const h=location.hash.slice(1);if(projects.some(p=>p.id===h)){cur=h;view='projects'}else if(views.some(v=>v[0]===h))view=h;else if(!h)view='projects'};
+addEventListener('hashchange',()=>{route();render()});
+route();
+render();if(view!=='signup')openNames(false);
+}
+</script>
+</body>
+</html>
