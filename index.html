@@ -48,6 +48,8 @@ main{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 40px;display:grid
 .pc{text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:8px;width:100%}
 .pc:hover{border-color:var(--muted)}
 .pc[aria-current=true]{border-color:var(--or);box-shadow:0 0 0 1px var(--or)}
+.urgchip{background:var(--red);color:var(--card)}
+.pc.urgent{border-left:5px solid var(--red)}
 .pc h3{font-size:19px}
 .meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:14px;color:var(--muted)}
 .meta span{white-space:nowrap}
@@ -294,6 +296,7 @@ const churchTools=['6 ft step ladder','Wheelbarrow','Leaf rakes (6)','Contractor
 const posts=[
  {pin:1,sent:'Dec 6',by:'Will E.',when:'Dec 6',title:'Welcome to Hammer and Nails',text:'This is where we post projects, sign up for tasks, and keep each other in the loop. Pick your name each time you visit so we know who did what. Add your skills and tools under My info.'},
  {sent:'Dec 7',by:'Pastor Mike',when:'Dec 7',title:'Men\'s group workday, Saturday Dec 12',text:'We are splitting into two crews: leaf cleanup in the morning and gutters after lunch. Coffee and donuts in the church lot at 8:45.'},
+ {urgent:1,sent:'Dec 8',by:'Will E.',when:'Dec 8',title:'Stair railing for Bob and Ellen T.',text:'Their basement stair railing came loose and Ellen nearly fell. We need one more person handy with a drill this Saturday. Sign up on the project.'},
  {by:'Linda M.',when:'Dec 7',title:'Donated: a box of work gloves',text:'A family in the congregation dropped off 20 pairs of gloves. They are on the top shelf of the church shed.'}];
 let skillF='';
 // Shown everywhere on the page: nickname if they gave one, otherwise first name + last initial.
@@ -307,7 +310,7 @@ const projects=[
   ins:['Meet in the church lot at 8:45 AM to carpool.','Martha uses a walker. Keep the walkway clear while you work.','Leaf bags are provided. Bring your own rake and gloves.','Ladder work is two people at all times: one climbs, one holds.'],
   nd:{tools:['Rakes','Leaf blower','6 ft ladder','Hedge trimmer'],skills:['Yard work','Ladder work (two people)'],supplies:['Leaf bags (provided)','Work gloves']},
   notes:[{by:'Will E.',when:'Dec 6',text:'Martha says the city leaf pickup is Monday, so bags at the curb by Saturday noon is perfect.'},{by:'Dave R.',when:'Dec 7',text:'I can bring my truck if anything needs to go to the dump.'}]},
- {id:'rail',title:'Loose stair railing and grab bars',home:'Bob and Ellen T.',area:'East side',date:'Sat, Dec 19',time:'10 AM to noon',type:'Repairs',need:2,crew:['Pastor Mike'],
+ {id:'rail',title:'Loose stair railing and grab bars',home:'Bob and Ellen T.',area:'East side',date:'Sat, Dec 19',time:'10 AM to noon',type:'Repairs',urgent:true,need:2,crew:['Pastor Mike'],
   tasks:[T('Re-anchor basement stair railing into studs','Pastor Mike'),T('Install two grab bars in main bathroom'),T('Pick up grab bars and anchors (receipt to Will)')],
   ins:['Experienced drill and stud-finder users only for the grab bars.','Ellen will show you exactly where she wants the bars.','Turn off the bathroom light circuit before drilling near the outlet.'],
   nd:{tools:['Drill and bits','Stud finder','Level','Tile bit'],skills:['Carpentry','Repairs'],supplies:['2 grab bars','Wall anchors','Longer railing screws']},
@@ -373,10 +376,10 @@ function renderTop(){
   $('meName').textContent=me?label(me):'nobody yet';
 }
 function renderList(){
-  const ps=projects.filter(p=>tab==='all'||status(p)===tab);
+  const ps=projects.filter(p=>tab==='all'||status(p)===tab).map((p,i)=>[p,i]).sort((a,b)=>(!!(b[0].urgent&&status(b[0])!=='done')-!!(a[0].urgent&&status(a[0])!=='done'))||a[1]-b[1]).map(x=>x[0]);
   $('list').innerHTML=ps.length?ps.map(p=>{const s=status(p),d=p.tasks.filter(t=>t.done).length;
-   return `<button class="pc" type="button" data-p="${p.id}" aria-current="${p.id===cur}">
-    <div class="meta"><span class="chip">${esc(p.type)}</span><span class="st ${s}">${stTxt[s]}</span></div>
+   return `<button class="pc${p.urgent&&s!=='done'?' urgent':''}" type="button" data-p="${p.id}" aria-current="${p.id===cur}">
+    <div class="meta">${p.urgent&&s!=='done'?'<span class="chip urgchip">Urgent need</span>':''}<span class="chip">${esc(p.type)}</span><span class="st ${s}">${stTxt[s]}</span></div>
     <h3>${esc(p.title)}</h3>
     <div class="meta"><span>${esc(p.date)}</span><span>${esc(p.home)}, ${esc(p.area)}</span><span><b>${p.crew.length}</b> ${p.crew.length===1?'helper':'helpers'}</span></div>
     <div class="prog" aria-label="${d} of ${p.tasks.length} tasks done"><i style="width:${p.tasks.length?d/p.tasks.length*100:0}%"></i></div>
@@ -386,7 +389,7 @@ function renderSheet(){
   const p=projects.find(x=>x.id===cur);if(!p){$('sheet').innerHTML='';return}
   const s=status(p),mine=me&&p.crew.includes(label(me));
   $('sheet').innerHTML=`<article class="sheet">
-   <div class="sh"><div class="meta" style="margin:0 0 8px"><span class="chip" style="background:var(--card)">${esc(p.type)}</span><span class="st ${s}">${stTxt[s]}</span></div>
+   <div class="sh"><div class="meta" style="margin:0 0 8px">${p.urgent&&s!=='done'?'<span class="chip urgchip">Urgent need</span>':''}<span class="chip" style="background:var(--card)">${esc(p.type)}</span><span class="st ${s}">${stTxt[s]}</span></div>
     <h2>${esc(p.title)}</h2>
     <div class="meta"><span><b>${esc(p.date)}</b></span><span>${esc(p.time)}</span><span>For ${esc(p.home)}, ${esc(p.area)}</span></div>
     <div class="row">${s==='done'?'':mine?`<button class="btn2" type="button" data-act="leave">I can't make it</button>`:`<button class="btn" type="button" data-act="join">I can help</button>`}
@@ -408,7 +411,7 @@ function renderSheet(){
 function renderLog(){$('log').innerHTML=log.slice(0,6).map(l=>`<li><b>${esc(l.by)}</b> ${esc(l.what)} <span>· ${esc(l.when)}</span></li>`).join('')}
 function renderBoard(){
   const ps=[...posts.filter(p=>p.pin),...posts.filter(p=>!p.pin).reverse()];
-  $('posts').innerHTML=ps.map(p=>`<article class="post${p.pin?' pin':''}" id="b-${posts.indexOf(p)}"><div class="tw"${p.pin?' style="color:inherit"':''}>${p.pin?'<b>Pinned</b> · ':''}<b>${esc(p.by)}</b> · ${esc(p.when)}</div><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p><div class="sent${p.sent?'':' wait'}">${p.sent?'Sent to all helpers by email and text · '+esc(p.sent):'Waiting for admin approval before it is sent'}</div></article>`).join('');
+  $('posts').innerHTML=ps.map(p=>`<article class="post${p.pin?' pin':''}" id="b-${posts.indexOf(p)}"><div class="tw"${p.pin?' style="color:inherit"':''}>${p.pin?'<b>Pinned</b> · ':''}<b>${esc(p.by)}</b> · ${esc(p.when)}</div><h3>${p.urgent?'<span class="chip urgchip" style="vertical-align:middle;margin-right:6px">Urgent need</span>':''}${esc(p.title)}</h3><p>${esc(p.text)}</p><div class="sent${p.sent?'':' wait'}">${p.sent?'Sent to all helpers by email and text · '+esc(p.sent):'Waiting for admin approval before it is sent'}</div></article>`).join('');
 }
 function renderPeople(){
   $('skillF').innerHTML=[['','Everyone'],...skills.map(k=>[k,k])].map(([k,l])=>`<button type="button" data-sk="${esc(k)}" aria-pressed="${skillF===k}">${esc(l)}</button>`).join('');
