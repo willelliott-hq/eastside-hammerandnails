@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hammer and Nails</title>
-<meta name="claude:search" content="A clickable mock-up of a helper team's public page for home-help projects such as yard cleanup and small repairs. Visitors pick their name, browse projects with task lists, instructions and notes, read and post on a bulletin board, look up helpers by skill and tools, edit their own skills and tools, see a shelf of lendable tools, and join through a volunteer sign-up tab, with a yes or no confirmation before each save. Looks like a work-crew job board with a denim header, pine-colored task chips and orange highlights.">
+<meta name="claude:search" content="A clickable mock-up of a helper team's public page for home-help projects such as yard cleanup and small repairs. Visitors pick their name, browse projects with task lists, instructions and notes, read and post on a bulletin board, look up helpers by skill and tools, edit their own skills and tools, see a shelf of lendable tools, and join through a volunteer sign-up tab, with a yes or no confirmation before each save. A search bar finds tasks, helpers, notes and bulletin posts and jumps to them with a gray pulse. Looks like a work-crew job board with a denim header, pine-colored task chips and orange highlights.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
@@ -92,6 +92,22 @@ main{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 40px;display:grid
 .view[hidden]{display:none!important}
 .wrap,main{box-sizing:content-box}
 .wrap{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 32px}
+.search{max-width:1240px;margin:0 auto 14px;position:relative}
+.search input{width:100%;font:inherit;font-size:16px;padding:12px 14px 12px 44px;border:0;border-radius:12px;background:var(--bg);color:var(--ink);min-height:48px}
+.search svg{position:absolute;left:14px;top:14px;color:var(--muted);pointer-events:none}
+.results{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgb(0 0 0/.18);max-height:min(60vh,460px);overflow:auto;padding:6px}
+.results[hidden]{display:none}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:start;width:100%;text-align:left;background:transparent;border:0;border-radius:8px;padding:10px;color:inherit;font:inherit;min-height:44px;cursor:pointer}
+.res:hover,.res:focus-visible{background:var(--soft);outline:none}
+.res .kind{font-size:12px;font-weight:700;color:var(--muted);padding-top:2px;min-width:64px}
+.res .rt{font-weight:600;overflow-wrap:anywhere}.res .rc{grid-column:2;font-size:13px;color:var(--muted)}
+.res mark{background:light-dark(#fff1a8,#5a4b00);color:inherit;border-radius:3px;padding:0 1px}
+.nores{padding:12px;color:var(--muted)}
+@keyframes found{0%{background-color:transparent}18%{background-color:light-dark(#b9c0cb,#4a5568)}36%{background-color:transparent}54%{background-color:light-dark(#b9c0cb,#4a5568)}100%{background-color:transparent}}
+@keyframes foundIn{0%{opacity:.35}100%{opacity:1}}
+.found{animation:found 2.8s ease-in-out,foundIn 2.8s ease-out}
+.found>*{position:relative}
+@media(prefers-reduced-motion:reduce){.found{animation:none;outline:3px solid var(--muted);outline-offset:2px}}
 .log.wrap{padding-top:16px}
 .filters{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
 .filters button{background:var(--soft);color:var(--ink);border:1.5px solid var(--line);border-radius:99px;padding:8px 14px;font-weight:600;min-height:44px;font-size:15px}
@@ -117,7 +133,7 @@ main{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 40px;display:grid
 .tbl th{text-align:left;font-size:14px;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1.5px solid var(--line)}
 .tbl td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
 .tbl td .chip{margin:0 4px 4px 0}
-.tbl tr.me td{background:color-mix(in srgb,var(--or) 8%,transparent)}
+.tbl tr.myrow td{background:color-mix(in srgb,var(--or) 8%,transparent)}
 .ok{color:var(--ok);font-weight:600}.out{color:var(--or);font-weight:600}
 .lend{display:inline-block;font-size:12px;font-weight:700;color:var(--ok);margin-left:6px;white-space:nowrap}
 .needs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -178,6 +194,11 @@ footer b{color:#fff}
       <p>Yard work, cleanup, small repairs and upkeep. Pick a project, claim a task, and leave a note for the next crew.</p>
     </div>
     <div class="tally" id="tally"></div>
+  </div>
+  <div class="search" role="search">
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <input id="q" type="search" placeholder="Search tasks, helpers, notes and bulletin posts" aria-label="Search" autocomplete="off" aria-controls="results">
+    <div class="results" id="results" hidden></div>
   </div>
   <nav class="tabs" id="tabs" aria-label="Sections"></nav>
 </header>
@@ -313,6 +334,32 @@ const FORM_URL='';
 let tab='all',cur='leaves',view='projects';
 const status=p=>p.tasks.every(t=>t.done)?'done':p.crew.length>=p.need?'full':'need';
 const stTxt={need:'Needs helpers',full:'Crew full',done:'Finished'};
+function searchAll(q){
+  const words=q.toLowerCase().split(/\s+/).filter(Boolean),hit=t=>words.every(w=>t.toLowerCase().includes(w)),out=[];
+  projects.forEach(p=>{
+    p.tasks.forEach((t,i)=>{const ctx=p.title+(t.by?' · '+t.by:'')+(t.done?' · done':'');if(hit(t.text+' '+ctx))out.push({k:'Task',t:t.text,c:ctx,go:{view:'projects',p:p.id,el:`t-${p.id}-${i}`}})});
+    p.notes.forEach((n,i)=>{const ctx=p.title+' · '+n.by+' · '+n.when;if(hit(n.text+' '+ctx))out.push({k:'Note',t:n.text,c:ctx,go:{view:'projects',p:p.id,el:`n-${p.id}-${i}`}})})});
+  people.forEach((h,i)=>{const sk=h.sk.join(', '),tl=h.tl.map(x=>x.t).join(', ');if(hit(label(h)+' '+h.f+' '+sk+' '+tl))out.push({k:'Helper',t:label(h),c:[sk,tl].filter(Boolean).join(' · '),go:{view:'people',el:`h-${i}`}})});
+  posts.forEach((b,i)=>{if(hit(b.title+' '+b.text+' '+b.by))out.push({k:'Bulletin',t:b.title,c:b.by+' · '+b.when,go:{view:'board',el:`b-${i}`}})});
+  return out;
+}
+const hl=(txt,q)=>{let h=esc(txt);q.toLowerCase().split(/\s+/).filter(Boolean).forEach(w=>{const e=esc(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');h=h.replace(new RegExp('('+e+')(?![^<]*>)','gi'),'<mark>$1</mark>')});return h};
+let found=[];
+function showResults(){
+  const q=$('q').value.trim();if(!q){$('results').hidden=true;return}
+  found=searchAll(q);
+  $('results').innerHTML=found.length?found.slice(0,30).map((x,i)=>`<button class="res" type="button" data-r="${i}"><span class="kind">${x.k}</span><span class="rt">${hl(x.t,q)}</span><span class="rc">${esc(x.c)}</span></button>`).join(''):'<div class="nores">Nothing matches that yet.</div>';
+  $('results').hidden=false;
+}
+function goTo(x){
+  $('results').hidden=true;$('q').blur();
+  view=x.go.view;if(x.go.p){cur=x.go.p;tab='all'}if(view==='people')skillF='';
+  const h=x.go.p||(view==='projects'?'':view);
+  if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h);
+  render();
+  setTimeout(()=>{const el=$(x.go.el);if(!el)return;el.scrollIntoView({block:'center'});
+    el.classList.remove('found');void el.offsetWidth;el.classList.add('found');setTimeout(()=>el.classList.remove('found'),3000)},80);
+}
 const nowTxt=()=>{const d=new Date();return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+', '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
 const check='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -345,7 +392,7 @@ function renderSheet(){
     <div class="row">${s==='done'?'':mine?`<button class="btn2" type="button" data-act="leave">I can't make it</button>`:`<button class="btn" type="button" data-act="join">I can help</button>`}
      <span class="tw" style="color:var(--pineink)">${p.crew.length} ${p.crew.length===1?'helper':'helpers'} (hoping for ${p.need}): ${p.crew.length?p.crew.map(esc).join(', '):'nobody yet'}</span></div></div>
    <div class="sec"><h3>Tasks <small>${p.tasks.filter(t=>t.done).length} of ${p.tasks.length} done</small></h3>
-    <div class="key"><span class="o">Open</span><span class="c">Claimed</span><span class="d">Done</span></div><ul class="tasks">${p.tasks.map((t,i)=>`<li class="task ${t.done?'d':t.by?'c':'o'}">
+    <div class="key"><span class="o">Open</span><span class="c">Claimed</span><span class="d">Done</span></div><ul class="tasks">${p.tasks.map((t,i)=>`<li class="task ${t.done?'d':t.by?'c':'o'}" id="t-${p.id}-${i}">
      <button class="ck" type="button" data-act="done" data-i="${i}" aria-label="${t.done?'Mark not done':'Mark done'}: ${esc(t.text)}">${t.done?check:''}</button>
      <div><div class="tt">${esc(t.text)}</div>${t.done?`<div class="tw">Done by ${esc(t.doneBy)}</div>`:''}</div>
      ${t.by?`<span class="who">${esc(t.by)}</span>`:t.done?'':`<button class="claim" type="button" data-act="claim" data-i="${i}">I'll do it</button>`}</li>`).join('')}</ul>
@@ -354,19 +401,19 @@ function renderSheet(){
     <div class="priv">Once you sign up, the coordinator sends you the street address and the homeowner's phone number by email or text, whichever you prefer. They are never posted here.</div></div>
    <div class="sec"><h3>What's needed</h3><div class="needs">${[['Tools','tools'],['Skills','skills'],['Supplies','supplies']].map(([h,k])=>`<div><h4>${h}</h4>${p.nd[k].length?`<ul>${p.nd[k].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<div class="tw">None</div>'}</div>`).join('')}</div></div>
    <div class="sec"><h3>Notes <small>${p.notes.length}</small></h3>
-    <div class="notes">${p.notes.length?p.notes.map(n=>`<div class="note"><div class="tw"><b>${esc(n.by)}</b> · ${esc(n.when)}</div><div>${esc(n.text)}</div></div>`).join(''):'<div class="tw">No notes yet. Be the first.</div>'}</div>
+    <div class="notes">${p.notes.length?p.notes.map((n,ni)=>`<div class="note" id="n-${p.id}-${ni}"><div class="tw"><b>${esc(n.by)}</b> · ${esc(n.when)}</div><div>${esc(n.text)}</div></div>`).join(''):'<div class="tw">No notes yet. Be the first.</div>'}</div>
     <form class="add" data-form="note"><textarea id="newNote" placeholder="Leave a note for the crew" aria-label="New note"></textarea><button class="btn2" type="submit">Add note</button></form></div>
   </article>`;
 }
 function renderLog(){$('log').innerHTML=log.slice(0,6).map(l=>`<li><b>${esc(l.by)}</b> ${esc(l.what)} <span>· ${esc(l.when)}</span></li>`).join('')}
 function renderBoard(){
   const ps=[...posts.filter(p=>p.pin),...posts.filter(p=>!p.pin).reverse()];
-  $('posts').innerHTML=ps.map(p=>`<article class="post${p.pin?' pin':''}"><div class="tw"${p.pin?' style="color:inherit"':''}>${p.pin?'<b>Pinned</b> · ':''}<b>${esc(p.by)}</b> · ${esc(p.when)}</div><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p><div class="sent${p.sent?'':' wait'}">${p.sent?'Sent to all helpers by email and text · '+esc(p.sent):'Waiting for admin approval before it is sent'}</div></article>`).join('');
+  $('posts').innerHTML=ps.map(p=>`<article class="post${p.pin?' pin':''}" id="b-${posts.indexOf(p)}"><div class="tw"${p.pin?' style="color:inherit"':''}>${p.pin?'<b>Pinned</b> · ':''}<b>${esc(p.by)}</b> · ${esc(p.when)}</div><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p><div class="sent${p.sent?'':' wait'}">${p.sent?'Sent to all helpers by email and text · '+esc(p.sent):'Waiting for admin approval before it is sent'}</div></article>`).join('');
 }
 function renderPeople(){
   $('skillF').innerHTML=[['','Everyone'],...skills.map(k=>[k,k])].map(([k,l])=>`<button type="button" data-sk="${esc(k)}" aria-pressed="${skillF===k}">${esc(l)}</button>`).join('');
   const L=me?label(me):'';
-  $('ppl').innerHTML=people.filter(p=>!skillF||p.sk.includes(skillF)).map(p=>`<tr${label(p)===L?' class="me"':''}><td data-l="Helper"><b>${esc(label(p))}</b></td>
+  $('ppl').innerHTML=people.filter(p=>!skillF||p.sk.includes(skillF)).map(p=>`<tr id="h-${people.indexOf(p)}"${label(p)===L?' class="myrow"':''}><td data-l="Helper"><b>${esc(label(p))}</b></td>
    <td data-l="Skills">${p.sk.map(k=>`<span class="chip">${esc(k)}</span>`).join('')}</td>
    <td data-l="Tools">${p.tl.length?p.tl.map(x=>`<div>${esc(x.t)}${x.lend?'<span class="lend">Will lend</span>':''}</div>`).join(''):'<span class="tw">Hands only</span>'}</td><td data-l="Usually free">${esc(p.av)}</td></tr>`).join('');
 }
@@ -412,6 +459,12 @@ $('okSwitch').addEventListener('click',()=>{$('okDlg').classList.remove('on');op
 $('okYes').addEventListener('click',()=>{const by=label(me);pending.apply(by);log.unshift({by,what:pending.logTxt||pending.what.replace(/^./,c=>c.toLowerCase()),when:nowTxt()});pending=null;draft={};$('okDlg').classList.remove('on');render();toast('Saved')});
 $('okNo').addEventListener('click',()=>{$('okDlg').classList.remove('on');const k=pending&&pending.keep;pending=null;if(k){render();for(const [id,v] of Object.entries(draft)){const el=$(id);if(el)el.value=v}const el=$(k);if(el)el.focus()}else toast('Nothing saved')});
 
+$('q').addEventListener('input',showResults);
+$('q').addEventListener('focus',showResults);
+$('q').addEventListener('keydown',e=>{if(e.key==='Escape'){$('q').value='';$('results').hidden=true}if(e.key==='Enter'&&found.length){e.preventDefault();goTo(found[0])}if(e.key==='ArrowDown'){const b=$('results').querySelector('.res');if(b){e.preventDefault();b.focus()}}});
+$('results').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)goTo(found[+b.dataset.r])});
+$('results').addEventListener('keydown',e=>{const b=e.target.closest('.res');if(!b)return;if(e.key==='ArrowDown'&&b.nextElementSibling){e.preventDefault();b.nextElementSibling.focus()}if(e.key==='ArrowUp'){e.preventDefault();(b.previousElementSibling||$('q')).focus()}if(e.key==='Escape')$('q').focus()});
+document.addEventListener('click',e=>{if(!e.target.closest('.search'))$('results').hidden=true});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b){view=b.dataset.view;location.hash=view==='projects'?'':view;render()}});
 $('filters').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;render()}});
 $('skillF').addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(b){skillF=b.dataset.sk;render()}});

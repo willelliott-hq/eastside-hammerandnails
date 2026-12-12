@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hammer and Nails</title>
+<meta name="description" content="Hammer and Nails helper dashboard: projects, tasks, notes, bulletin board, helpers and tool shelf.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, warm and practical: a volunteer crew's job board
+   IDEA the clipboard on the church workshop wall: job sheets, sign-up lines, notes in the margin
+   PICTURE the working board itself: project list beside the open job sheet
+   COLOUR white ground, work-denim header field, pine-wood chips, safety-orange accent
+   TYPE Archivo 800 for headings, Archivo for text
+   LAYOUT laptop: list left, open job sheet right; phone: list, tap opens the sheet with Back */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1520);--ink:light-dark(#17202e,#eef1f6);--muted:light-dark(#566072,#a7b1c2);
+--denim:light-dark(#1f4e8c,#18345c);--denim2:light-dark(#173d6f,#122844);--pine:light-dark(#f4ddb2,#3b301f);--pineink:light-dark(#5a3d0f,#f4ddb2);
+--or:light-dark(#d9530a,#ff8a45);--line:light-dark(#dde2ea,#2a3546);--card:light-dark(#ffffff,#151d2b);--soft:light-dark(#f4f6f9,#1a2333);--ok:light-dark(#2f7a4b,#6fcf97);--red:light-dark(#c62828,#ff6b6b);--claim:light-dark(#e2b100,#ffd84d);--claimbg:light-dark(#fff8db,#2a2610)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.08;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.top{background:var(--denim);color:#fff;padding:16px max(4vw,16px) 0}
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;max-width:1240px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.01em}
+.logo svg{width:40px;height:40px;flex:none}
+.wn{font-size:13px;font-weight:500;background:rgb(255 255 255/.14);padding:2px 8px;border-radius:99px}
+.me{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:15px}
+.me b{white-space:nowrap}
+.ghost{background:transparent;border:1.5px solid rgb(255 255 255/.5);color:#fff;border-radius:8px;padding:8px 12px;min-height:44px}
+.hero{max-width:1240px;margin:0 auto;padding:22px 0 20px;display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.hero h1{font-size:clamp(30px,4.4vw,46px);text-wrap:balance;max-width:22ch}
+.hero p{margin:6px 0 0;max-width:52ch;color:#dbe5f3}
+.tally{display:flex;gap:10px;flex-wrap:wrap}
+.tally div{background:var(--denim2);border-radius:10px;padding:10px 14px;min-width:96px}
+.tally b{display:block;font-size:28px;font-weight:800;line-height:1}
+.tally span{font-size:13px;color:#cfdbec}
+.tabs{max-width:1240px;margin:0 auto;display:flex;gap:4px;overflow-x:auto}
+.tabs button{background:transparent;color:#dbe5f3;border:0;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:600;white-space:nowrap;min-height:44px}
+.tabs button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+main{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 40px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+.list{display:grid;gap:12px}
+.pc{text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:8px;width:100%}
+.pc:hover{border-color:var(--muted)}
+.pc[aria-current=true]{border-color:var(--or);box-shadow:0 0 0 1px var(--or)}
+.pc h3{font-size:19px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:14px;color:var(--muted)}
+.meta span{white-space:nowrap}
+.chip{display:inline-block;background:var(--pine);color:var(--pineink);font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.st{font-size:13px;font-weight:700;white-space:nowrap}
+.st.need{color:var(--or)}.st.full{color:var(--denim)}.st.done{color:var(--ok)}
+:root[data-theme=dark] .st.full{color:#8fb4e8}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .st.full{color:#8fb4e8}}
+.prog{height:8px;background:var(--soft);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--or);border-radius:99px}
+.sheet{background:var(--card);border:1.5px solid var(--line);border-radius:16px;overflow:hidden;position:sticky;top:12px}
+.sh{background:var(--pine);color:var(--pineink);padding:20px 22px}
+.sh h2{font-size:clamp(24px,3vw,32px);color:var(--ink)}
+:root .sh h2{color:light-dark(#2b1d06,#fff3dc)}
+.sh .meta{color:var(--pineink);margin-top:8px}
+.sh .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.btn{background:var(--or);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;min-height:44px}
+.btn2{background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:9px 14px;font-weight:600;min-height:44px}
+.sec{padding:18px 22px;border-top:1.5px solid var(--line)}
+.sec h3{font-size:18px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sec h3 small{font-size:14px;font-weight:500;color:var(--muted)}
+.tasks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.task{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;background:var(--soft);border-radius:10px;padding:6px 10px 6px 6px;border:2px solid var(--red)}
+.task.c{border-color:var(--claim);background:var(--claimbg)}.task.d{border-color:var(--ok)}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:-4px 0 10px}.key span::before{content:'';display:inline-block;width:12px;height:12px;border-radius:3px;border:2px solid;margin-right:6px;vertical-align:-2px}.key .o::before{border-color:var(--red)}.key .c::before{border-color:var(--claim)}.key .d::before{border-color:var(--ok)}
+.ck{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;color:#fff}
+.task.d .ck{background:var(--ok);border-color:var(--ok)}
+.task.d .tt{text-decoration:line-through;color:var(--muted)}
+.tw{font-size:13px;color:var(--muted)}
+.claim{background:transparent;border:1.5px dashed var(--or);color:var(--or);border-radius:8px;padding:6px 10px;font-weight:700;font-size:14px;min-height:40px;white-space:nowrap}
+.who{font-size:13px;font-weight:600;white-space:nowrap}
+.add{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.add input,.add textarea{flex:1 1 220px;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.add textarea{min-height:70px;resize:vertical;flex-basis:100%}
+.ins{margin:0;padding-left:20px;display:grid;gap:6px}
+.kit{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.notes{display:grid;gap:10px}
+.note{border-left:3px solid var(--or);padding:2px 0 2px 12px}
+.note .tw b{color:var(--ink)}
+.priv{font-size:14px;color:var(--muted);background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:10px}
+.log{border-top:1.5px solid var(--line);padding-top:16px;padding-bottom:32px}
+.view[hidden]{display:none!important}
+.wrap,main{box-sizing:content-box}
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 32px}
+.search{max-width:1240px;margin:0 auto 14px;position:relative}
+.search input{width:100%;font:inherit;font-size:16px;padding:12px 14px 12px 44px;border:0;border-radius:12px;background:var(--bg);color:var(--ink);min-height:48px}
+.search svg{position:absolute;left:14px;top:14px;color:var(--muted);pointer-events:none}
+.results{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgb(0 0 0/.18);max-height:min(60vh,460px);overflow:auto;padding:6px}
+.results[hidden]{display:none}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:start;width:100%;text-align:left;background:transparent;border:0;border-radius:8px;padding:10px;color:inherit;font:inherit;min-height:44px;cursor:pointer}
+.res:hover,.res:focus-visible{background:var(--soft);outline:none}
+.res .kind{font-size:12px;font-weight:700;color:var(--muted);padding-top:2px;min-width:64px}
+.res .rt{font-weight:600;overflow-wrap:anywhere}.res .rc{grid-column:2;font-size:13px;color:var(--muted)}
+.res mark{background:light-dark(#fff1a8,#5a4b00);color:inherit;border-radius:3px;padding:0 1px}
+.nores{padding:12px;color:var(--muted)}
+@keyframes found{0%{background-color:transparent}18%{background-color:light-dark(#b9c0cb,#4a5568)}36%{background-color:transparent}54%{background-color:light-dark(#b9c0cb,#4a5568)}100%{background-color:transparent}}
+@keyframes foundIn{0%{opacity:.35}100%{opacity:1}}
+.found{animation:found 2.8s ease-in-out,foundIn 2.8s ease-out}
+.found>*{position:relative}
+@media(prefers-reduced-motion:reduce){.found{animation:none;outline:3px solid var(--muted);outline-offset:2px}}
+.log.wrap{padding-top:16px}
+.filters{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.filters button{background:var(--soft);color:var(--ink);border:1.5px solid var(--line);border-radius:99px;padding:8px 14px;font-weight:600;min-height:44px;font-size:15px}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.vhead{margin-bottom:16px}.vhead h2{font-size:clamp(26px,3vw,34px)}.vhead p{margin:4px 0 0;color:var(--muted)}
+.two{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:24px;align-items:start}
+.posts{display:grid;gap:12px}
+.post{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px 18px}
+.post.pin{background:var(--pine);color:var(--pineink);border-color:transparent}
+.post h3{font-size:19px;margin:4px 0 6px;color:var(--ink)}
+.post.pin h3{color:light-dark(#2b1d06,#fff3dc)}
+.post p{margin:0}
+.formframe{width:100%;min-height:1200px;border:0;border-radius:14px;background:#fff}
+.fields{margin:8px 0 0;padding-left:20px}.fields li{margin:4px 0}
+.panel{background:var(--soft);border-radius:14px;padding:16px 18px;display:grid;gap:8px;margin-top:16px}
+.two .panel{margin-top:0;position:sticky;top:12px}
+.panel h3{font-size:18px}
+.panel label{font-size:14px;font-weight:600}
+.panel input,.panel textarea,.panel select{font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
+.panel textarea{min-height:110px;resize:vertical}
+.panel.add{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.panel.add h3{flex-basis:100%}.panel.add input,.panel.add select{flex:1 1 220px}
+.tbl{width:100%;border-collapse:collapse;background:var(--card)}
+.tbl th{text-align:left;font-size:14px;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1.5px solid var(--line)}
+.tbl td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl td .chip{margin:0 4px 4px 0}
+.tbl tr.myrow td{background:color-mix(in srgb,var(--or) 8%,transparent)}
+.ok{color:var(--ok);font-weight:600}.out{color:var(--or);font-weight:600}
+.lend{display:inline-block;font-size:12px;font-weight:700;color:var(--ok);margin-left:6px;white-space:nowrap}
+.needs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.needs h4{margin:0 0 6px;font-size:14px;color:var(--muted)}
+.needs ul{margin:0;padding-left:18px}.needs li{margin:2px 0}
+@media(max-width:600px){.needs{grid-template-columns:minmax(0,1fr)}}
+.sent{font-size:13px;margin-top:8px;font-weight:600;color:var(--ok)}.sent.wait{color:var(--or)}
+.mine{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.mine li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px}
+.mine li b{flex:1 1 auto}
+.mine label{display:flex;align-items:center;gap:6px;font-size:14px;margin:0}
+.mine input[type=checkbox],.addrow input[type=checkbox]{width:20px;height:20px;min-height:0}
+.addrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.addrow input[type=text],.addrow select{flex:1 1 180px;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
+.addrow label{display:flex;align-items:center;gap:6px;font-size:14px;margin:0}
+.x{background:transparent;border:1.5px solid var(--line);border-radius:8px;min-height:36px;padding:4px 10px;font-weight:600;color:var(--muted)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.two .panel{position:static}}
+.log h3{font-size:18px;margin-bottom:8px}
+.log ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:15px}
+.log li span{color:var(--muted);white-space:nowrap}
+.back{display:none}
+footer{background:var(--denim);color:#dbe5f3;padding:22px max(4vw,16px);font-size:15px}
+footer div{max-width:1240px;margin:0 auto;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer b{color:#fff}
+.scrim{position:fixed;inset:0;background:rgb(10 16 28/.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.scrim.on{display:flex}
+.dlg{background:var(--card);color:var(--ink);border-radius:16px;width:min(460px,100%);max-height:calc(100% - 32px);overflow:auto;padding:22px;box-shadow:0 20px 50px rgb(0 0 0/.3)}
+.dlg h2{font-size:26px;margin-bottom:6px}
+.dlg p{margin:0 0 12px;color:var(--muted)}
+.dlg input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);margin-bottom:10px}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:300px;overflow:auto;padding:2px}
+.names button{text-align:left;background:var(--soft);color:var(--ink);border:1.5px solid transparent;border-radius:10px;padding:10px 12px;min-height:44px}
+.names button:hover{border-color:var(--or)}
+.names small{display:block;color:var(--muted);font-size:13px}
+.chg{background:var(--pine);color:var(--pineink);border-radius:10px;padding:12px 14px;margin:6px 0 14px;font-weight:600}
+.dlg .row{display:flex;gap:10px;flex-wrap:wrap}
+.dlg .row button{flex:1 1 140px}
+.lnk{background:none;border:0;color:var(--or);text-decoration:underline;padding:8px 0;min-height:44px}
+.empty{color:var(--muted);padding:24px;text-align:center;border:1.5px dashed var(--line);border-radius:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none;z-index:10}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.sheet{position:static}main.open .list,main.open .filters{display:none}main:not(.open) .sheet{display:none}.back{display:inline-block;margin-bottom:12px}}
+@media(max-width:600px){.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding-bottom:8px}.tabs button{border-radius:10px;background:rgb(255 255 255/.1)}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:4px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--muted);font-weight:600}.stack td:empty{display:none}.hero{padding-top:14px}.tally div{min-width:0;flex:1}.me{margin-left:0;width:100%}.task{grid-template-columns:44px minmax(0,1fr)}.task>:last-child{grid-column:2}.sec,.sh{padding:16px}}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.grid2 .wide{grid-column:1/-1}
+.grid2 label,.fset legend{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.grid2 input,.grid2 select,.grid2 textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
+.grid2 textarea{min-height:90px;resize:vertical}
+.hint{font-size:13px;color:var(--muted);margin-top:3px}
+.fset{border:0;padding:0;margin:0}
+.checks{display:flex;flex-wrap:wrap;gap:6px 16px}
+.checks label{display:flex;align-items:center;gap:6px;font-weight:500;font-size:15px;margin:0}
+.checks input{width:20px;height:20px;min-height:0}
+.toolrow{display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap}.toolrow input[type=text]{flex:1 1 200px}
+.toolrow label{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;margin:0}.toolrow input[type=checkbox]{width:20px;height:20px;min-height:0}
+.err{color:var(--red);font-weight:600;margin:6px 0 0}
+.req{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+.req b{flex:1 1 auto}
+.adminsec{margin-top:24px}.adminsec h3{font-size:20px;margin-bottom:10px}
+.pinrow{display:flex;gap:8px}.pinrow input{margin:0;letter-spacing:.2em;font-weight:700}
+.privchip{background:var(--ink);color:var(--bg)}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <div class="logo">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="9" fill="#f4ddb2"/><rect x="18" y="12" width="5" height="22" rx="2" fill="#8a5a1c"/><rect x="10" y="7" width="20" height="8" rx="2" fill="#2b3444"/><rect x="10" y="7" width="20" height="3" rx="1.5" fill="#56627a"/><rect x="31" y="20" width="2.4" height="13" fill="#d9530a"/><rect x="29" y="18.5" width="6.4" height="2.4" rx="1" fill="#d9530a"/></svg>
+      <span id="siteName">Hammer and Nails</span> <span class="wn" id="siteTag">working name</span>
+    </div>
+    <div class="me">Working as <b id="meName">nobody yet</b> <button class="ghost" id="switchBtn" type="button">Pick my name</button></div>
+  </div>
+  <div class="hero">
+    <div>
+      <!-- HEADING: change the text between <h1> and </h1> -->
+      <h1>Helping hands for church families' homes</h1>
+      <!-- SUBHEADING: change the text between <p> and </p> -->
+      <p>Yard work, cleanup, small repairs and upkeep. Pick a project, claim a task, and leave a note for the next crew.</p>
+    </div>
+    <div class="tally" id="tally"></div>
+  </div>
+  <div class="search" role="search">
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <input id="q" type="search" placeholder="Search tasks, helpers, notes and bulletin posts" aria-label="Search" autocomplete="off" aria-controls="results">
+    <div class="results" id="results" hidden></div>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+</header>
+
+<main id="main" class="view" data-v="projects">
+  <div class="filters" id="filters" role="group" aria-label="Filter projects"></div>
+  <section aria-label="Projects"><div class="list" id="list"></div></section>
+  <section aria-label="Project details"><button class="btn2 back" id="backBtn" type="button">← All projects</button><div id="sheet"></div></section>
+</main>
+
+<div class="view wrap" data-v="board">
+  <div class="vhead"><h2>Bulletin board</h2><p>Announcements for every helper. Once an admin approves a post, it is emailed to helpers who chose email.</p></div>
+  <div class="two">
+    <div class="posts" id="posts"></div>
+    <form class="panel" id="postForm"><h3>Post an update</h3>
+      <label for="postTitle">Headline</label><input id="postTitle" maxlength="80" placeholder="Short and clear">
+      <label for="postText">Message</label><textarea id="postText" placeholder="What does the team need to know?"></textarea>
+      <button class="btn" type="submit">Post it</button>
+      <p class="tw" style="margin:0">An admin approves each post before it shows here for everyone and goes out by email.</p></form>
+  </div>
+</div>
+
+<div class="view wrap" data-v="people">
+  <div class="vhead"><h2>Helpers</h2><p>Who can help, what they're good at, and the tools they have. <span class="lend">Will lend</span> means they're happy to loan it out.</p></div>
+  <div class="filters" id="skillF" role="group" aria-label="Filter by skill"></div>
+  <div class="scroll"><table class="stack tbl"><thead><tr><th>Helper</th><th>Skills</th><th>Tools</th><th>Usually free</th></tr></thead><tbody id="ppl"></tbody></table></div>
+  <p class="tw" style="margin-top:12px">To change your own skills or tools, open <a href="#me">My info</a>.</p>
+</div>
+
+<div class="view wrap" data-v="me">
+  <div class="vhead"><h2>My info</h2><p>Keep your skills, tools and contact details up to date. Changes save to the helper list right away.</p></div>
+  <div id="meBox"></div>
+</div>
+
+<div class="view wrap" data-v="tools">
+  <div class="vhead"><h2>Tool shelf</h2><p>Church-owned tools, plus tools helpers have marked as willing to lend. To ask about one, contact its owner.</p></div>
+  <div class="scroll"><table class="stack tbl"><thead><tr><th>Tool</th><th>Belongs to</th></tr></thead><tbody id="tl"></tbody></table></div>
+  <p class="tw" style="margin-top:12px">Have a tool to lend? Add it in <a href="#me">My info</a> and check "Willing to lend".</p>
+</div>
+
+<div class="view wrap" data-v="signup">
+  <div class="vhead"><h2>Join the team</h2><p>New here? Tell us how you'd like to help. You can start signing up for tasks as soon as you finish.</p></div>
+  <form class="panel" id="joinForm" style="margin-top:0" novalidate>
+    <div class="grid2">
+      <div><label for="jPrefix">Prefix</label><select id="jPrefix"><option value="">None</option><option>Mr.</option><option>Mrs.</option><option>Ms.</option><option>Dr.</option><option>Pastor</option><option>Rev.</option><option value="other">Type my own</option></select><input id="jPrefixO" placeholder="Your prefix" aria-label="Your own prefix" hidden style="margin-top:6px"></div>
+      <div><label for="jSuffix">Suffix</label><select id="jSuffix"><option value="">None</option><option>Jr.</option><option>Sr.</option><option>II</option><option>III</option><option value="other">Type my own</option></select><input id="jSuffixO" placeholder="Your suffix" aria-label="Your own suffix" hidden style="margin-top:6px"></div>
+      <div><label for="jFirst">First name *</label><input id="jFirst" autocomplete="given-name"></div>
+      <div><label for="jMiddle">Middle name</label><input id="jMiddle" autocomplete="additional-name"></div>
+      <div><label for="jLast">Last name *</label><input id="jLast" autocomplete="family-name"></div>
+      <div><label for="jNick">Nickname (optional)</label><input id="jNick"><div class="hint">On this site you show as your nickname, or your first name and last initial.</div></div>
+      <div><label for="jEmail">Email *</label><input id="jEmail" type="email" autocomplete="email"></div>
+      <div><label for="jMobile">Mobile phone</label><input id="jMobile" type="tel" autocomplete="tel"></div>
+      <div class="wide"><label for="jAddress">Street address</label><input id="jAddress" autocomplete="street-address"></div>
+      <fieldset class="fset wide"><legend>How should we contact you?</legend><div class="checks"><label><input type="checkbox" name="jContact" value="Email" checked> Email</label><label><input type="checkbox" name="jContact" value="Text"> Text</label></div></fieldset>
+      <fieldset class="fset wide"><legend>Skills</legend><div class="checks" id="jSkills"></div><input id="jSkillO" placeholder="Other skills, separated by commas (consulting and advice count too)" aria-label="Other skills" style="margin-top:8px"></fieldset>
+      <fieldset class="fset wide"><legend>Tools or a truck you have</legend><div id="jTools"></div><button class="lnk" type="button" id="jMoreTool">+ Add another tool</button></fieldset>
+      <div class="wide"><label for="jFree">When are you usually free?</label><input id="jFree" placeholder="e.g. Saturdays, weekday evenings"></div>
+      <div class="wide"><label for="jNotes">Anything we should know?</label><textarea id="jNotes" placeholder="Physical limits, allergies, anything that helps us plan"></textarea><div class="hint">Your full name, email, phone, address and this note stay private. Only admins can see them.</div></div>
+      <div><label for="jPin">Choose a PIN *</label><input id="jPin" maxlength="6" autocomplete="off" inputmode="text"><div class="hint">4 to 6 letters or numbers. You type it each time you save a change.</div></div>
+      <div><label for="jPin2">Type the PIN again *</label><input id="jPin2" maxlength="6" autocomplete="off"></div>
+      <fieldset class="fset wide"><legend>Admin</legend><div class="checks"><label><input type="checkbox" id="jAdmin"> I am signing up as an admin (for example, the maintenance director)</label></div><div class="hint">Another admin has to approve this. Until then you can do everything a helper can.</div></fieldset>
+    </div>
+    <p class="err" id="jErr" hidden></p>
+    <div><button class="btn" type="submit" id="jGo">Join the team</button></div>
+  </form>
+</div>
+
+<div class="view wrap" data-v="admin">
+  <div class="vhead"><h2>Admin</h2><p>Start and edit projects, approve bulletin posts and approve new admins. To look up a helper's PIN, open the Helpers tab of the workbook.</p></div>
+  <div id="adminBox"></div>
+</div>
+
+<section class="wrap log"><h3>Recent changes</h3><ul id="log"></ul></section>
+
+<footer><div><span id="footText">Part of the Eastside Care Team. Questions? Ask <b>Will E.</b>, coordinator.</span><span id="conn"></span></div></footer>
+
+<div class="scrim" id="nameDlg" role="dialog" aria-modal="true" aria-labelledby="nameH">
+  <div class="dlg">
+    <h2 id="nameH">Who's helping today?</h2>
+    <div id="step1">
+      <p id="nameP">Pick your name so the team knows who made each change.</p>
+      <input id="nameQ" type="search" placeholder="Type to find your name" autocomplete="off" aria-label="Find your name">
+      <div class="names" id="names"></div>
+      <button class="lnk" id="notListed" type="button">I'm not on the list</button>
+      <p id="notMsg" hidden>No problem. <a href="#signup" id="toSignup">Join the team here</a>. It takes about two minutes.</p>
+    </div>
+    <form id="step2" hidden>
+      <p>Hi <b id="pinWho"></b>. Type your PIN.</p>
+      <div class="pinrow"><input id="pinIn" maxlength="6" autocomplete="off" aria-label="Your PIN"><button class="btn" type="submit" id="pinGo">Go</button></div>
+      <p class="err" id="pinErr" hidden></p>
+      <button class="lnk" id="forgot" type="button">Forgot PIN? Email it to me</button>
+      <button class="lnk" id="pinBack" type="button" style="margin-left:14px">Not me</button>
+    </form>
+    <div><button class="btn2" id="nameClose" type="button" style="margin-top:8px">Close</button></div>
+  </div>
+</div>
+
+<div class="scrim" id="okDlg" role="dialog" aria-modal="true" aria-labelledby="okH">
+  <div class="dlg">
+    <h2 id="okH">Save this change?</h2>
+    <div class="chg" id="okWhat"></div>
+    <p>Saving as <b id="okWho"></b>. <button class="lnk" id="okSwitch" type="button">Not you?</button></p>
+    <p class="err" id="okErr" hidden></p>
+    <div class="row"><button class="btn" id="okYes" type="button">Yes, save</button><button class="btn2" id="okNo" type="button">No, let me fix it</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+// ======================= SETTINGS =======================
+// Paste the Apps Script web app link here (it ends in /exec).
+const SCRIPT_URL='';
+// Group details. The big heading and subheading are in the page above (search for HEADING).
+const GROUP={name:'Hammer and Nails',tag:'working name',parent:'Eastside Care Team',contact:'Will E.',contactRole:'coordinator'};
+// Skill choices on the sign-up form, and project types on the new-project form.
+const baseSkills=['Carpentry','Repairs','Yard work','Painting','Plumbing (minor)','Electrical (licensed)','Heavy lifting','Hauling','Cleaning','Organizing','Expert advice'];
+const projectTypes=['Yard work','Cleanup','Repairs','Maintenance','Church property'];
+// ========================================================
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let data={helpers:[],churchTools:[],projects:[],posts:[],log:[],idFormat:{}},me=null,auth=null,loaded=false,loadErr='';
+let tab='all',cur='',view='projects',skillF='',editing=null;
+const skillsAll=()=>[...new Set([...baseSkills,...data.helpers.flatMap(h=>h.skills)])];
+const views=()=>[['projects','Projects'],['board','Bulletin board'],['people','Helpers'],['tools','Tool shelf'],['me','My info'],['signup','Join the team'],...(me&&me.isAdmin?[['admin','Admin']]:[])];
+const filt=[['all','All projects'],['need','Needs helpers'],['full','Crew full'],['done','Finished']];
+const status=p=>p.finished||(p.tasks.length&&p.tasks.every(t=>t.done))?'done':p.crew.length>=p.need&&p.need>0?'full':'need';
+const stTxt={need:'Needs helpers',full:'Crew full',done:'Finished'};
+const nowTxt=()=>{const d=new Date();return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+const check='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const splitList=s=>String(s||'').split(/\s*[,\n]\s*/).map(x=>x.trim()).filter(Boolean);
+const lines=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+
+// ---------- Talking to the workbook ----------
+async function call(action,extra){
+  if(!SCRIPT_URL)throw new Error('The dashboard is not connected to the workbook yet.');
+  let res;
+  try{res=await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action},auth||{},extra||{}))})}
+  catch(e){throw new Error('Could not reach the workbook. Check your internet connection and try again.')}
+  let j;try{j=await res.json()}catch(e){throw new Error('The workbook sent back something unexpected. Please try again.')}
+  if(!j.ok)throw new Error(j.error||'Something went wrong. Please try again.');
+  return j;
+}
+function take(j){data=j;me=j.me||null;loaded=true;loadErr='';if(!views().some(v=>v[0]===view))view='projects';render()}
+function saveAuth(a){auth=a;try{a?sessionStorage.setItem('hn_auth',JSON.stringify(a)):sessionStorage.removeItem('hn_auth')}catch(e){}}
+
+// ---------- Search ----------
+function searchAll(q){
+  const words=q.toLowerCase().split(/\s+/).filter(Boolean),hit=t=>words.every(w=>t.toLowerCase().includes(w)),out=[];
+  data.projects.forEach(p=>{
+    if(hit(p.title+' '+p.id+' '+p.type+' '+p.area))out.push({k:'Project',t:p.title,c:[p.id,p.date].filter(Boolean).join(' · '),go:{view:'projects',p:p.id,el:'sheet'}});
+    p.tasks.forEach((t,i)=>{const ctx=p.title+(t.by?' · '+t.by:'')+(t.done?' · done':'');if(hit(t.text+' '+ctx))out.push({k:'Task',t:t.text,c:ctx,go:{view:'projects',p:p.id,el:`t-${i}`}})});
+    p.notes.forEach((n,i)=>{const ctx=p.title+' · '+n.by+' · '+n.when;if(hit(n.text+' '+ctx))out.push({k:'Note',t:n.text,c:ctx,go:{view:'projects',p:p.id,el:`n-${i}`}})})});
+  data.helpers.forEach((h,i)=>{const sk=h.skills.join(', '),tl=h.tools.map(x=>x.t).join(', ');if(hit(h.label+' '+sk+' '+tl))out.push({k:'Helper',t:h.label,c:[sk,tl].filter(Boolean).join(' · '),go:{view:'people',el:`h-${i}`}})});
+  data.posts.forEach((b,i)=>{if(hit(b.title+' '+b.text+' '+b.by))out.push({k:'Bulletin',t:b.title,c:b.by+' · '+b.when,go:{view:'board',el:`b-${i}`}})});
+  return out;
+}
+const hl=(txt,q)=>{let h=esc(txt);q.toLowerCase().split(/\s+/).filter(Boolean).forEach(w=>{const e=esc(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');h=h.replace(new RegExp('('+e+')(?![^<]*>)','gi'),'<mark>$1</mark>')});return h};
+let found=[];
+function showResults(){
+  const q=$('q').value.trim();if(!q){$('results').hidden=true;return}
+  found=searchAll(q);
+  $('results').innerHTML=found.length?found.slice(0,30).map((x,i)=>`<button class="res" type="button" data-r="${i}"><span class="kind">${x.k}</span><span class="rt">${hl(x.t,q)}</span><span class="rc">${esc(x.c)}</span></button>`).join(''):'<div class="nores">Nothing matches that yet.</div>';
+  $('results').hidden=false;
+}
+function goTo(x){
+  $('results').hidden=true;$('q').blur();
+  view=x.go.view;if(x.go.p){cur=x.go.p;tab='all'}if(view==='people')skillF='';
+  const h=x.go.p||(view==='projects'?'':view);
+  if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h);
+  render();
+  setTimeout(()=>{const el=$(x.go.el);if(!el)return;el.scrollIntoView({block:'center'});
+    el.classList.remove('found');void el.offsetWidth;el.classList.add('found');setTimeout(()=>el.classList.remove('found'),3000)},80);
+}
+
+// ---------- Drawing the page ----------
+function renderTop(){
+  const open=data.projects.filter(p=>status(p)!=='done');
+  const openTasks=open.reduce((a,p)=>a+p.tasks.filter(t=>!t.by&&!t.done).length,0);
+  $('tally').innerHTML=[[data.helpers.length,'helpers'],[open.length,'open projects'],[openTasks,'unclaimed tasks']].map(([n,l])=>`<div><b>${loaded?n:'–'}</b><span>${l}</span></div>`).join('');
+  $('tabs').innerHTML=views().map(([k,l])=>`<button type="button" data-view="${k}" aria-pressed="${view===k}">${l}</button>`).join('');
+  $('filters').innerHTML=filt.map(([k,l])=>`<button type="button" data-tab="${k}" aria-pressed="${tab===k}">${l}</button>`).join('');
+  document.querySelectorAll('.view').forEach(v=>v.hidden=v.dataset.v!==view);
+  $('meName').textContent=me?me.label:'nobody yet';
+  $('switchBtn').textContent=me?'Switch name':'Pick my name';
+  $('conn').textContent=!SCRIPT_URL?'Not connected to the workbook yet.':loadErr?'Could not reach the workbook.':'Changes save to the team workbook.';
+}
+function renderList(){
+  if(!loaded){$('list').innerHTML=`<div class="empty">${!SCRIPT_URL?'This page is not connected to the workbook yet.':loadErr?esc(loadErr)+' <br><button class="btn2" type="button" id="retry" style="margin-top:10px">Try again</button>':'Loading projects…'}</div>`;return}
+  const ps=data.projects.filter(p=>tab==='all'||status(p)===tab);
+  $('list').innerHTML=ps.length?ps.map(p=>{const s=status(p),d=p.tasks.filter(t=>t.done).length;
+   return `<button class="pc" type="button" data-p="${esc(p.id)}" aria-current="${p.id===cur}">
+    <div class="meta">${p.type?`<span class="chip">${esc(p.type)}</span>`:''}${p.private?'<span class="chip privchip">Private</span>':''}<span class="st ${s}">${stTxt[s]}</span></div>
+    <h3>${esc(p.title)}</h3>
+    <div class="meta"><span>${esc(p.id)}</span>${p.date?`<span>${esc(p.date)}</span>`:''}${p.home||p.area?`<span>${esc([p.home,p.area].filter(Boolean).join(', '))}</span>`:''}<span><b>${p.crew.length}</b> ${p.crew.length===1?'helper':'helpers'}</span></div>
+    <div class="prog" aria-label="${d} of ${p.tasks.length} tasks done"><i style="width:${p.tasks.length?d/p.tasks.length*100:0}%"></i></div>
+    <div class="tw">${d} of ${p.tasks.length} tasks done</div></button>`}).join(''):`<div class="empty">${data.projects.length?'No projects here right now.':'No projects yet.'+(me&&me.isAdmin?' Start one from the Admin tab.':'')}</div>`;
+}
+function renderSheet(){
+  const p=data.projects.find(x=>x.id===cur);if(!p){$('sheet').innerHTML='';return}
+  const s=status(p),mine=me&&p.crew.includes(me.label);
+  $('sheet').innerHTML=`<article class="sheet" id="sheetCard">
+   <div class="sh"><div class="meta" style="margin:0 0 8px">${p.type?`<span class="chip" style="background:var(--card)">${esc(p.type)}</span>`:''}${p.private?'<span class="chip privchip">Private</span>':''}<span class="st ${s}">${stTxt[s]}</span><span>${esc(p.id)}</span></div>
+    <h2>${esc(p.title)}</h2>
+    <div class="meta">${p.date?`<span><b>${esc(p.date)}</b></span>`:''}${p.time?`<span>${esc(p.time)}</span>`:''}${p.home||p.area?`<span>For ${esc([p.home,p.area].filter(Boolean).join(', '))}</span>`:''}</div>
+    <div class="row">${s==='done'?'':mine?`<button class="btn2" type="button" data-act="leave">I can't make it</button>`:`<button class="btn" type="button" data-act="join">I can help</button>`}
+     ${me&&me.isAdmin?`<button class="btn2" type="button" data-act="edit">Edit project</button>`:''}
+     <span class="tw" style="color:var(--pineink)">${p.crew.length} ${p.crew.length===1?'helper':'helpers'}${p.need?` (hoping for ${p.need})`:''}: ${p.crew.length?p.crew.map(esc).join(', '):'nobody yet'}</span></div>
+    ${p.private?`<div class="tw" style="color:var(--pineink);margin-top:8px">Private: only admins${p.canSee.length?' and '+p.canSee.map(esc).join(', '):''} can see this project.</div>`:''}</div>
+   <div class="sec"><h3>Tasks <small>${p.tasks.filter(t=>t.done).length} of ${p.tasks.length} done</small></h3>
+    <div class="key"><span class="o">Open</span><span class="c">Claimed</span><span class="d">Done</span></div><ul class="tasks">${p.tasks.map((t,i)=>`<li class="task ${t.done?'d':t.by?'c':'o'}" id="t-${i}">
+     <button class="ck" type="button" data-act="done" data-i="${i}" aria-label="${t.done?'Mark not done':'Mark done'}: ${esc(t.text)}">${t.done?check:''}</button>
+     <div><div class="tt">${esc(t.text)}</div>${t.done?`<div class="tw">Done by ${esc(t.doneBy)}</div>`:''}</div>
+     ${t.by?`<span class="who">${esc(t.by)}</span>`:t.done?'':`<button class="claim" type="button" data-act="claim" data-i="${i}">I'll do it</button>`}</li>`).join('')||'<li class="tw">No tasks yet.</li>'}</ul>
+    ${s==='done'?'':`<form class="add" data-form="task"><input id="newTask" placeholder="Add a task" aria-label="New task"><button class="btn2" type="submit">Add task</button></form>`}</div>
+   ${p.ins.length?`<div class="sec"><h3>Instructions</h3><ol class="ins">${p.ins.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:'<div class="sec"><h3>Instructions</h3><p class="tw" style="margin:0">None yet.</p>'}
+    <div class="priv">Once you sign up, the ${esc(GROUP.contactRole)} sends you the street address and the homeowner's phone number by email or text, whichever you prefer. They are never posted here.</div></div>
+   <div class="sec"><h3>What's needed</h3><div class="needs">${[['Tools','tools'],['Skills','skills'],['Supplies','supplies']].map(([h,k])=>`<div><h4>${h}</h4>${p.nd[k].length?`<ul>${p.nd[k].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<div class="tw">None</div>'}</div>`).join('')}</div></div>
+   <div class="sec"><h3>Notes <small>${p.notes.length}</small></h3>
+    <div class="notes">${p.notes.length?p.notes.map((n,ni)=>`<div class="note" id="n-${ni}"><div class="tw"><b>${esc(n.by)}</b> · ${esc(n.when)}</div><div>${esc(n.text)}</div></div>`).join(''):'<div class="tw">No notes yet. Be the first.</div>'}</div>
+    <form class="add" data-form="note"><textarea id="newNote" placeholder="Leave a note for the crew" aria-label="New note"></textarea><button class="btn2" type="submit">Add note</button></form></div>
+  </article>`;
+}
+function renderLog(){$('log').innerHTML=data.log.length?data.log.slice(0,8).map(l=>`<li><b>${esc(l.by)}</b> ${esc(l.what)} <span>· ${esc(l.when)}</span></li>`).join(''):'<li class="tw">No changes yet.</li>'}
+function renderBoard(){
+  const ps=[...data.posts.filter(p=>p.pin&&p.status==='Approved'),...data.posts.filter(p=>!(p.pin&&p.status==='Approved')).reverse()];
+  $('posts').innerHTML=ps.length?ps.map(p=>{const i=data.posts.indexOf(p),pin=p.pin&&p.status==='Approved';return `<article class="post${pin?' pin':''}" id="b-${i}"><div class="tw"${pin?' style="color:inherit"':''}>${pin?'<b>Pinned</b> · ':''}<b>${esc(p.by)}</b> · ${esc(p.when)}</div><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p>
+   <div class="sent${p.status==='Approved'?'':' wait'}">${p.status==='Approved'?(p.sent?esc(p.sent):'Approved'):'Waiting for admin approval'}</div>
+   ${me&&me.isAdmin?`<div class="row" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">${p.status==='Waiting'?`<button class="btn" type="button" data-post="approve" data-i="${i}">Approve and send</button><button class="btn2" type="button" data-post="decline" data-i="${i}">Decline</button>`:`<button class="btn2" type="button" data-post="${p.pin?'unpin':'pin'}" data-i="${i}">${p.pin?'Unpin':'Pin to top'}</button>`}</div>`:''}</article>`}).join(''):'<div class="empty">No posts yet.</div>';
+}
+function renderPeople(){
+  $('skillF').innerHTML=[['','Everyone'],...skillsAll().map(k=>[k,k])].map(([k,l])=>`<button type="button" data-sk="${esc(k)}" aria-pressed="${skillF===k}">${esc(l)}</button>`).join('');
+  const rows=data.helpers.map((h,i)=>[h,i]).filter(([h])=>!skillF||h.skills.includes(skillF));
+  $('ppl').innerHTML=rows.length?rows.map(([p,i])=>`<tr id="h-${i}"${me&&p.id===me.id?' class="myrow"':''}><td data-l="Helper"><b>${esc(p.label)}</b>${p.isAdmin?' <span class="tw">· admin</span>':''}</td>
+   <td data-l="Skills">${p.skills.map(k=>`<span class="chip">${esc(k)}</span>`).join('')}</td>
+   <td data-l="Tools">${p.tools.length?p.tools.map(x=>`<div>${esc(x.t)}${x.lend?'<span class="lend">Will lend</span>':''}</div>`).join(''):'<span class="tw">Hands only</span>'}</td><td data-l="Usually free">${esc(p.free)}</td></tr>`).join(''):`<tr><td class="tw">${data.helpers.length?'Nobody with that skill yet.':'No helpers yet.'}</td><td></td><td></td><td></td></tr>`;
+}
+function renderMe(){
+  if(!me){$('meBox').innerHTML=`<div class="panel"><h3>Who are you?</h3><p>Pick your name and type your PIN to see and edit your info.</p><div><button class="btn" type="button" data-me="pick">Pick my name</button></div></div>`;return}
+  const left=skillsAll().filter(k=>!me.skills.includes(k));
+  $('meBox').innerHTML=`<div class="two">
+   <div>
+    ${me.adminPending?'<div class="priv" style="margin:0 0 16px">Your admin request is waiting for another admin to approve it.</div>':''}
+    <div class="sec" style="padding:0 0 20px"><h3>My skills</h3>
+     ${me.skills.length?`<ul class="mine">${me.skills.map((k,i)=>`<li><b>${esc(k)}</b><button class="x" type="button" data-me="rmsk" data-i="${i}" aria-label="Remove ${esc(k)}">Remove</button></li>`).join('')}</ul>`:'<p class="tw">No skills yet.</p>'}
+     <form class="addrow" id="meSkill" style="margin-top:10px"><select id="meSkillPick" aria-label="Skill to add">${left.map(k=>`<option>${esc(k)}</option>`).join('')}</select>
+      <input type="text" id="meSkillOther" placeholder="Or type your own" aria-label="Or type your own skill"><button class="btn2" type="submit">Add skill</button></form></div>
+    <div class="sec" style="padding:0"><h3>My tools</h3>
+     ${me.tools.length?`<ul class="mine">${me.tools.map((x,i)=>`<li><b>${esc(x.t)}</b><label><input type="checkbox" data-me="lend" data-i="${i}"${x.lend?' checked':''}> Willing to lend</label><button class="x" type="button" data-me="rmtl" data-i="${i}" aria-label="Remove ${esc(x.t)}">Remove</button></li>`).join('')}</ul>`:'<p class="tw">No tools yet.</p>'}
+     <form class="addrow" id="meTool" style="margin-top:10px"><input type="text" id="meToolName" placeholder="e.g. Cordless drill" aria-label="Tool name"><label><input type="checkbox" id="meToolLend"> Willing to lend</label><button class="btn2" type="submit">Add tool</button></form></div>
+   </div>
+   <form class="panel" id="meContact"><h3>Contact info</h3><p style="margin:0" class="tw">Private. Only admins can see this.</p>
+    <label for="mEmail">Email</label><input id="mEmail" type="email" value="${esc(me.email)}">
+    <label for="mMobile">Mobile phone</label><input id="mMobile" type="tel" value="${esc(me.mobile)}">
+    <label for="mAddress">Street address</label><input id="mAddress" value="${esc(me.address)}">
+    <label for="mFree">Usually free</label><input id="mFree" value="${esc(me.free)}">
+    <div class="checks"><label><input type="checkbox" name="mContact" value="Email"${me.contact.includes('Email')?' checked':''}> Email me</label><label><input type="checkbox" name="mContact" value="Text"${me.contact.includes('Text')?' checked':''}> Text me</label></div>
+    <div><button class="btn2" type="submit">Save contact info</button></div>
+    <p class="tw" style="margin:0">To change your name or PIN, ask an admin.</p></form>
+  </div>`;
+}
+function renderTools(){
+  const rows=[...data.churchTools.map(x=>({t:x.t,o:'Church'+(x.where?' ('+x.where+')':'')})),...data.helpers.flatMap(p=>p.tools.filter(x=>x.lend).map(x=>({t:x.t,o:p.label})))];
+  $('tl').innerHTML=rows.length?rows.map(x=>`<tr><td data-l="Tool"><b>${esc(x.t)}</b></td><td data-l="Belongs to">${esc(x.o)}</td></tr>`).join(''):'<tr><td class="tw">No tools on the shelf yet.</td><td></td></tr>';
+}
+function renderJoin(){
+  if(!$('jSkills').children.length){
+    $('jSkills').innerHTML=baseSkills.map(k=>`<label><input type="checkbox" name="jSkill" value="${esc(k)}"> ${esc(k)}</label>`).join('');
+    for(let i=0;i<3;i++)addToolRow();
+  }
+}
+function addToolRow(){const d=document.createElement('div');d.className='toolrow';d.innerHTML='<input type="text" placeholder="e.g. Pickup truck, leaf blower" aria-label="Tool"><label><input type="checkbox"> Willing to lend</label>';$('jTools').appendChild(d)}
+function renderAdmin(){
+  if(!me||!me.isAdmin){$('adminBox').innerHTML='';return}
+  const a=data.admin||{requests:[]},waiting=data.posts.filter(p=>p.status==='Waiting');
+  const p=editing&&editing!=='new'?data.projects.find(x=>x.id===editing):null,isNew=editing==='new';
+  $('adminBox').innerHTML=`
+   <div class="adminsec" style="margin-top:0"><h3>Projects</h3>
+    ${editing?projectForm(p,isNew):`<button class="btn" type="button" data-adm="new">Start a new project</button><p class="tw">To edit a project, open it and tap "Edit project".</p>`}</div>
+   <div class="adminsec"><h3>Admin requests <small class="tw">${a.requests.length}</small></h3>
+    ${a.requests.length?a.requests.map(r=>`<div class="req"><b>${esc(r.label)}</b><span class="tw">${esc(r.name)} · ${esc(r.email)} · ${esc(r.joined)}</span>${r.id===me.id?'<span class="tw">Your own request. Another admin has to approve it.</span>':`<button class="btn" type="button" data-adm="approve" data-id="${esc(r.id)}">Approve</button><button class="btn2" type="button" data-adm="decline" data-id="${esc(r.id)}">Decline</button>`}</div>`).join(''):'<p class="tw">No requests waiting.</p>'}</div>
+   <div class="adminsec"><h3>Bulletin posts waiting <small class="tw">${waiting.length}</small></h3>
+    ${waiting.length?waiting.map(w=>`<div class="req"><b>${esc(w.title)}</b><span class="tw">by ${esc(w.by)} · ${esc(w.when)}</span><button class="btn" type="button" data-post="approve" data-i="${data.posts.indexOf(w)}">Approve and send</button><button class="btn2" type="button" data-post="decline" data-i="${data.posts.indexOf(w)}">Decline</button></div><p style="margin:6px 0 12px">${esc(w.text)}</p>`).join(''):'<p class="tw">Nothing waiting.</p>'}</div>`;
+}
+function projectForm(p,isNew){
+  const v=p||{id:data.idFormat.next||'',title:'',type:'',date:'',time:'',home:'',area:'',need:'',ins:[],nd:{tools:[],skills:[],supplies:[]},private:false,canSee:[],finished:false};
+  return `<form class="panel" id="projForm" style="margin-top:0"><h3>${isNew?'New project':'Edit '+esc(v.title)}</h3><div class="grid2">
+   <div><label for="fId">Project ID *</label><input id="fId" value="${esc(v.id)}" ${isNew?'':'readonly'} placeholder="${esc(data.idFormat.example)}"><div class="hint">${isNew?'Format: like '+esc(data.idFormat.example)+(data.idFormat.next?'. The next free number is filled in.':''):'The ID can\'t be changed.'}</div></div>
+   <div><label for="fTitle">Title *</label><input id="fTitle" value="${esc(v.title)}"></div>
+   <div><label for="fType">Type</label><input id="fType" list="fTypes" value="${esc(v.type)}"><datalist id="fTypes">${projectTypes.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></div>
+   <div><label for="fNeed">Helpers needed</label><input id="fNeed" type="number" min="0" value="${esc(v.need||'')}"></div>
+   <div><label for="fDate">Date</label><input id="fDate" value="${esc(v.date)}" placeholder="e.g. Sat, Jan 23"></div>
+   <div><label for="fTime">Time</label><input id="fTime" value="${esc(v.time)}" placeholder="e.g. 9 AM to noon"></div>
+   <div><label for="fHome">For</label><input id="fHome" value="${esc(v.home)}" placeholder="e.g. the Millers, or Church grounds"><div class="hint">No street addresses here. This shows to everyone who can see the project.</div></div>
+   <div><label for="fArea">Area</label><input id="fArea" value="${esc(v.area)}" placeholder="e.g. Anderson Twp"></div>
+   <div class="wide"><label for="fIns">Instructions (one step per line)</label><textarea id="fIns">${esc(v.ins.join('\n'))}</textarea></div>
+   <div><label for="fTools">Tools needed (separate with commas)</label><input id="fTools" value="${esc(v.nd.tools.join(', '))}"></div>
+   <div><label for="fSkills">Skills needed</label><input id="fSkills" value="${esc(v.nd.skills.join(', '))}"></div>
+   <div class="wide"><label for="fSupplies">Supplies needed</label><input id="fSupplies" value="${esc(v.nd.supplies.join(', '))}"></div>
+   ${isNew?'<div class="wide"><label for="fTasks">First tasks (one per line)</label><textarea id="fTasks"></textarea></div>':''}
+   <fieldset class="fset wide"><legend>Who can see it</legend><div class="checks"><label><input type="checkbox" id="fPrivate"${v.private?' checked':''}> Private project</label></div>
+    <div id="fSeeBox"${v.private?'':' hidden'}><p class="hint">All admins can always see private projects. Also let these helpers see it:</p><div class="checks">${data.helpers.filter(h=>!h.isAdmin).map(h=>`<label><input type="checkbox" name="fSee" value="${esc(h.label)}"${v.canSee.includes(h.label)?' checked':''}> ${esc(h.label)}</label>`).join('')||'<span class="tw">No helpers yet.</span>'}</div></div></fieldset>
+   ${isNew?'':`<div class="wide checks"><label><input type="checkbox" id="fFinished"${v.finished?' checked':''}> Mark the whole project finished</label></div>`}
+  </div><p class="err" id="fErr" hidden></p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit">${isNew?'Start project':'Save changes'}</button><button class="btn2" type="button" data-adm="cancel">Cancel</button></div></form>`;
+}
+function render(){renderJoin();renderTop();renderList();renderSheet();renderBoard();renderPeople();renderMe();renderTools();renderAdmin();renderLog();$('main').classList.toggle('open',data.projects.some(p=>p.id===location.hash.slice(1)))}
+
+// ---------- Saving: pick name, PIN, then yes/no ----------
+let pending=null,draft={},picked=null;
+function ask(what,action,extra,keep){pending={what,action,extra,keep};if(!me){openNames(true);return}showOk()}
+function showOk(){$('okWhat').textContent=pending.what;$('okWho').textContent=me.label;$('okErr').hidden=true;$('okYes').disabled=false;$('okYes').textContent='Yes, save';$('okDlg').classList.add('on');$('okYes').focus()}
+function toast(t,long){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),long?5000:2200)}
+function openNames(forSave){
+  $('nameP').textContent=forSave?'Before we save, who is making this change?':'Pick your name so the team knows who made each change.';
+  $('step1').hidden=false;$('step2').hidden=true;$('nameQ').value='';$('notMsg').hidden=true;drawNames();$('nameDlg').classList.add('on');$('nameQ').focus()}
+function drawNames(){
+  const q=$('nameQ').value.trim().toLowerCase();
+  $('names').innerHTML=data.helpers.map((p,i)=>[p,i]).filter(([p])=>!q||p.label.toLowerCase().includes(q)).map(([p,i])=>`<button type="button" data-n="${i}"><b>${esc(p.label)}</b></button>`).join('')||(data.helpers.length?'<p>No match. Try a first name.</p>':'<p>No helpers have joined yet.</p>')}
+function closeNames(){$('nameDlg').classList.remove('on');pending=null}
+$('nameQ').addEventListener('input',drawNames);
+$('names').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;picked=data.helpers[+b.dataset.n];
+  $('pinWho').textContent=picked.label;$('step1').hidden=true;$('step2').hidden=false;$('pinErr').hidden=true;$('pinIn').value='';$('pinIn').focus()});
+$('step2').addEventListener('submit',async e=>{e.preventDefault();const pin=$('pinIn').value.trim();if(!pin)return;
+  $('pinGo').disabled=true;$('pinErr').hidden=true;
+  try{const j=await call('load',{id:picked.id,pin});saveAuth({id:picked.id,pin});take(j);$('nameDlg').classList.remove('on');if(pending)showOk();else toast('Welcome, '+me.label+'!')}
+  catch(err){$('pinErr').textContent=err.message;$('pinErr').hidden=false}
+  $('pinGo').disabled=false});
+$('forgot').addEventListener('click',async()=>{try{const j=await call('forgotPin',{id:picked.id,pin:''});$('pinErr').textContent='We emailed your PIN to '+j.sentTo+'.';$('pinErr').hidden=false;$('pinErr').style.color='var(--ok)'}
+  catch(err){$('pinErr').style.color='';$('pinErr').textContent=err.message;$('pinErr').hidden=false}});
+$('pinBack').addEventListener('click',()=>{$('step2').hidden=true;$('step1').hidden=false;$('pinErr').style.color='';$('nameQ').focus()});
+$('nameClose').addEventListener('click',closeNames);
+$('notListed').addEventListener('click',()=>{$('notMsg').hidden=false});
+$('toSignup').addEventListener('click',()=>{closeNames()});
+$('switchBtn').addEventListener('click',()=>{pending=null;if(me){me=null;saveAuth(null);if(view==='admin')view='projects';refresh()}openNames(false)});
+$('okSwitch').addEventListener('click',()=>{$('okDlg').classList.remove('on');me=null;saveAuth(null);openNames(true)});
+$('okYes').addEventListener('click',async()=>{
+  $('okYes').disabled=true;$('okYes').textContent='Saving…';$('okErr').hidden=true;
+  try{const j=await call(pending.action,pending.extra);const after=pending.after;pending=null;draft={};$('okDlg').classList.remove('on');take(j);if(after)after();toast('Saved')}
+  catch(err){$('okErr').textContent=err.message;$('okErr').hidden=false;$('okYes').disabled=false;$('okYes').textContent='Try again'}});
+$('okNo').addEventListener('click',()=>{$('okDlg').classList.remove('on');const k=pending&&pending.keep;pending=null;if(k){for(const [id,v] of Object.entries(draft)){const el=$(id);if(el)el.value=v}const el=$(k);if(el)el.focus()}else toast('Nothing saved')});
+
+// ---------- Search box and tabs ----------
+$('q').addEventListener('input',showResults);
+$('q').addEventListener('focus',showResults);
+$('q').addEventListener('keydown',e=>{if(e.key==='Escape'){$('q').value='';$('results').hidden=true}if(e.key==='Enter'&&found.length){e.preventDefault();goTo(found[0])}if(e.key==='ArrowDown'){const b=$('results').querySelector('.res');if(b){e.preventDefault();b.focus()}}});
+$('results').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)goTo(found[+b.dataset.r])});
+$('results').addEventListener('keydown',e=>{const b=e.target.closest('.res');if(!b)return;if(e.key==='ArrowDown'&&b.nextElementSibling){e.preventDefault();b.nextElementSibling.focus()}if(e.key==='ArrowUp'){e.preventDefault();(b.previousElementSibling||$('q')).focus()}if(e.key==='Escape')$('q').focus()});
+document.addEventListener('click',e=>{if(!e.target.closest('.search'))$('results').hidden=true});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b){view=b.dataset.view;location.hash=view==='projects'?'':view;render()}});
+$('filters').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;render()}});
+$('skillF').addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(b){skillF=b.dataset.sk;render()}});
+$('list').addEventListener('click',e=>{if(e.target.id==='retry'){refresh();return}const b=e.target.closest('[data-p]');if(b){cur=b.dataset.p;location.hash=cur;render();if(innerWidth<=860)scrollTo(0,$('main').offsetTop)}});
+$('backBtn').addEventListener('click',()=>{location.hash='';render()});
+
+// ---------- Bulletin ----------
+$('postForm').addEventListener('submit',e=>{e.preventDefault();const t=$('postTitle').value.trim(),v=$('postText').value.trim();if(!t||!v){toast('Please add a headline and a message');return}draft.postTitle=t;draft.postText=v;
+  ask(`Post "${t}" to the bulletin board (an admin approves it before it goes out)`,'post',{title:t,text:v},'postTitle');pending.after=()=>{$('postTitle').value='';$('postText').value=''}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-post]');if(!b)return;const p=data.posts[+b.dataset.i],d=b.dataset.post;
+  const words={approve:`Approve "${p.title}" and email it to helpers`,decline:`Decline the post "${p.title}"`,pin:`Pin "${p.title}" to the top`,unpin:`Unpin "${p.title}"`};
+  ask(words[d],'decidePost',{postId:p.id,decision:d})});
+
+// ---------- My info ----------
+$('meBox').addEventListener('click',e=>{const b=e.target.closest('[data-me]');if(!b)return;const i=+b.dataset.i;
+  if(b.dataset.me==='pick')openNames(false);
+  if(b.dataset.me==='rmsk'){const k=me.skills[i];ask(`Remove "${k}" from your skills`,'updateMe',{form:{skills:me.skills.filter(x=>x!==k)},what:`removed the skill ${k}`})}
+  if(b.dataset.me==='rmtl'){const t=me.tools[i];ask(`Remove "${t.t}" from your tools`,'updateMe',{form:{tools:me.tools.filter(x=>x!==t)},what:`removed the tool ${t.t}`})}});
+$('meBox').addEventListener('change',e=>{const c=e.target.closest('[data-me="lend"]');if(!c)return;const i=+c.dataset.i,t=me.tools[i],v=c.checked;c.checked=!v;
+  ask(v?`Mark your ${t.t} as willing to lend`:`Mark your ${t.t} as not available to lend`,'updateMe',{form:{tools:me.tools.map((x,j)=>j===i?{t:x.t,lend:v}:x)},what:`marked their ${t.t} as ${v?'willing to lend':'not for lending'}`})});
+$('meBox').addEventListener('submit',e=>{e.preventDefault();
+  if(e.target.id==='meSkill'){const k=$('meSkillOther').value.trim()||$('meSkillPick').value;if(!k)return;if(me.skills.includes(k)){toast('Already on your list');return}
+    ask(`Add "${k}" to your skills`,'updateMe',{form:{skills:[...me.skills,k]},what:`added the skill ${k}`})}
+  if(e.target.id==='meTool'){const v=$('meToolName').value.trim(),l=$('meToolLend').checked;if(!v)return;draft.meToolName=v;
+    ask(`Add "${v}" to your tools${l?' (willing to lend)':''}`,'updateMe',{form:{tools:[...me.tools,{t:v,lend:l}]},what:`added the tool ${v}`},'meToolName')}
+  if(e.target.id==='meContact'){const f={email:$('mEmail').value.trim(),mobile:$('mMobile').value.trim(),address:$('mAddress').value.trim(),free:$('mFree').value.trim(),contact:[...document.querySelectorAll('[name=mContact]:checked')].map(x=>x.value)};
+    if(!/^\S+@\S+\.\S+$/.test(f.email)){toast('Please check your email address');return}
+    ask('Update your contact info','updateMe',{form:f,what:'updated their contact info'})}});
+
+// ---------- Projects, tasks, notes ----------
+$('sheet').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const p=data.projects.find(x=>x.id===cur),t=p.tasks[+b.dataset.i];
+  if(b.dataset.act==='join')ask(`Sign up for "${p.title}"${p.date?' on '+p.date:''}`,'joinProject',{pid:p.id});
+  if(b.dataset.act==='leave')ask(`Take yourself off "${p.title}"`,'leaveProject',{pid:p.id});
+  if(b.dataset.act==='claim')ask(`Claim the task "${t.text}"`,'claimTask',{tid:t.id});
+  if(b.dataset.act==='done')ask(t.done?`Mark "${t.text}" as not done`:`Mark "${t.text}" as done`,'toggleDone',{tid:t.id});
+  if(b.dataset.act==='edit'){editing=p.id;view='admin';location.hash='admin';render();scrollTo(0,$('adminBox').offsetTop-20)}
+});
+$('sheet').addEventListener('submit',e=>{
+  e.preventDefault();const p=data.projects.find(x=>x.id===cur);
+  if(e.target.dataset.form==='task'){const v=$('newTask').value.trim();if(!v)return;draft.newTask=v;ask(`Add the task "${v}" to ${p.title}`,'addTask',{pid:p.id,text:v},'newTask')}
+  if(e.target.dataset.form==='note'){const v=$('newNote').value.trim();if(!v)return;draft.newNote=v;ask(`Add this note to ${p.title}: "${v}"`,'addNote',{pid:p.id,text:v},'newNote')}
+});
+
+// ---------- Admin ----------
+$('adminBox').addEventListener('click',e=>{const b=e.target.closest('[data-adm]');if(!b)return;const a=b.dataset.adm;
+  if(a==='new'){editing='new';render();$('fTitle').focus()}
+  if(a==='cancel'){editing=null;render()}
+  if(a==='approve'||a==='decline'){const r=data.admin.requests.find(x=>x.id===b.dataset.id);ask(`${a==='approve'?'Approve':'Decline'} ${r.label} (${r.name}) as an admin`,'decideAdmin',{hid:r.id,decision:a})}});
+$('adminBox').addEventListener('change',e=>{if(e.target.id==='fPrivate')$('fSeeBox').hidden=!e.target.checked});
+$('adminBox').addEventListener('submit',e=>{e.preventDefault();if(e.target.id!=='projForm')return;
+  const isNew=editing==='new',err=m=>{$('fErr').textContent=m;$('fErr').hidden=false};
+  const f={isNew,id:$('fId').value.trim().toUpperCase(),title:$('fTitle').value.trim(),type:$('fType').value.trim(),need:$('fNeed').value.trim(),date:$('fDate').value.trim(),time:$('fTime').value.trim(),home:$('fHome').value.trim(),area:$('fArea').value.trim(),
+    ins:lines($('fIns').value),tools:splitList($('fTools').value),skills:splitList($('fSkills').value),supplies:splitList($('fSupplies').value),tasks:isNew?lines($('fTasks').value):[],
+    private:$('fPrivate').checked,canSee:[...document.querySelectorAll('[name=fSee]:checked')].map(x=>x.value),finished:!isNew&&$('fFinished').checked};
+  if(!f.title)return err('Please give the project a title.');
+  if(isNew&&data.idFormat.pattern&&!new RegExp(data.idFormat.pattern).test(f.id))return err('The Project ID should look like '+data.idFormat.example+'.');
+  if(isNew&&data.projects.some(p=>p.id===f.id))return err('Project ID '+f.id+' is already used.');
+  ask(isNew?`Start the project ${f.id}: "${f.title}"${f.private?' (private)':''}`:`Save changes to ${f.id}: "${f.title}"`,'saveProject',{form:f});
+  pending.after=()=>{editing=null;cur=f.id;view='projects';location.hash=f.id;render()}});
+
+// ---------- Join the team ----------
+const other=(sel,box)=>{$(sel).addEventListener('change',()=>{$(box).hidden=$(sel).value!=='other'})};other('jPrefix','jPrefixO');other('jSuffix','jSuffixO');
+$('jMoreTool').addEventListener('click',addToolRow);
+$('joinForm').addEventListener('submit',async e=>{e.preventDefault();const err=m=>{$('jErr').textContent=m;$('jErr').hidden=false;$('jErr').scrollIntoView({block:'center'})};$('jErr').hidden=true;
+  const pick=(s,o)=>$(s).value==='other'?$(o).value.trim():$(s).value;
+  const f={prefix:pick('jPrefix','jPrefixO'),suffix:pick('jSuffix','jSuffixO'),first:$('jFirst').value.trim(),middle:$('jMiddle').value.trim(),last:$('jLast').value.trim(),nickname:$('jNick').value.trim(),
+    email:$('jEmail').value.trim(),mobile:$('jMobile').value.trim(),address:$('jAddress').value.trim(),contact:[...document.querySelectorAll('[name=jContact]:checked')].map(x=>x.value),
+    skills:[...document.querySelectorAll('[name=jSkill]:checked')].map(x=>x.value).concat(splitList($('jSkillO').value)),
+    tools:[...$('jTools').querySelectorAll('.toolrow')].map(r=>({t:r.querySelector('[type=text]').value.trim(),lend:r.querySelector('[type=checkbox]').checked})).filter(x=>x.t),
+    free:$('jFree').value.trim(),notes:$('jNotes').value.trim(),pin:$('jPin').value.trim(),admin:$('jAdmin').checked};
+  if(!f.first||!f.last)return err('Please fill in your first and last name.');
+  if(!/^\S+@\S+\.\S+$/.test(f.email))return err('Please check your email address.');
+  if(!/^[A-Za-z0-9]{4,6}$/.test(f.pin))return err('Your PIN must be 4 to 6 letters or numbers (no spaces or symbols).');
+  if(f.pin!==$('jPin2').value.trim())return err('The two PINs don\'t match.');
+  $('jGo').disabled=true;$('jGo').textContent='Joining…';
+  try{const j=await call('signup',{id:'',pin:'',form:f});saveAuth({id:j.me.id,pin:f.pin});take(j);$('joinForm').reset();$('jTools').innerHTML='';for(let i=0;i<3;i++)addToolRow();
+    view='projects';location.hash='';render();scrollTo(0,0);toast(j.me.adminPending?'Welcome, '+j.me.label+'! Your admin request was sent for approval.':j.me.isAdmin?'Welcome, '+j.me.label+'! You are the first admin.':'Welcome to the team, '+j.me.label+'!',true)}
+  catch(e2){err(e2.message)}
+  $('jGo').disabled=false;$('jGo').textContent='Join the team'});
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('okDlg').classList.contains('on'))$('okNo').click();else if($('nameDlg').classList.contains('on'))closeNames()}});
+const route=()=>{const h=location.hash.slice(1);if(data.projects.some(p=>p.id===h)){cur=h;view='projects'}else if(views().some(v=>v[0]===h))view=h;else if(!h)view='projects'};
+addEventListener('hashchange',()=>{route();render()});
+
+async function refresh(){
+  try{take(await call('load'))}
+  catch(e){if(auth){saveAuth(null);me=null;try{take(await call('load'));return}catch(e2){}}loadErr=e.message;render()}
+  route();render();
+}
+document.title=GROUP.name;$('siteName').textContent=GROUP.name;$('siteTag').textContent=GROUP.tag;$('siteTag').hidden=!GROUP.tag;
+$('footText').innerHTML=esc('Part of the '+GROUP.parent+'. Questions? Ask ')+'<b>'+esc(GROUP.contact)+'</b>'+esc(', '+GROUP.contactRole+'.');
+try{auth=JSON.parse(sessionStorage.getItem('hn_auth')||'null')}catch(e){}
+const startHash=location.hash.slice(1);
+render();
+if(SCRIPT_URL)refresh().then(()=>{if(startHash&&data.projects.some(p=>p.id===startHash)){cur=startHash;view='projects';render()}});
+}
+</script>
+</body>
+</html>
