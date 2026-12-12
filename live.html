@@ -430,8 +430,9 @@ function renderSheet(){
     <h2>${esc(p.title)}</h2>
     <div class="meta">${p.date?`<span><b>${esc(p.date)}</b></span>`:''}${p.time?`<span>${esc(p.time)}</span>`:''}${p.home||p.area?`<span>For ${esc([p.home,p.area].filter(Boolean).join(', '))}</span>`:''}</div>
     <div class="row">${s==='done'?'':mine?`<button class="btn2" type="button" data-act="leave">I can't make it</button>`:`<button class="btn" type="button" data-act="join">I can help</button>`}
-     ${me&&me.isAdmin?`<button class="btn2" type="button" data-act="edit">Edit project</button>`:''}
+     ${me&&me.isAdmin?`<button class="btn2" type="button" data-act="edit">Edit project</button>${p.crew.length&&s!=='done'?`<button class="btn2" type="button" data-act="mailcrew">Email details to helpers</button>`:''}`:''}
      <span class="tw" style="color:var(--pineink)">${p.crew.length} ${p.crew.length===1?'helper':'helpers'}${p.need?` (hoping for ${p.need})`:''}: ${p.crew.length?p.crew.map(esc).join(', '):'nobody yet'}</span></div>
+    ${me&&me.isAdmin&&p.detailsSent?`<div class="tw" style="color:var(--pineink);margin-top:8px">Details: ${esc(p.detailsSent)}</div>`:''}
     ${p.private?`<div class="tw" style="color:var(--pineink);margin-top:8px">Private: only admins${p.canSee.length?' and '+p.canSee.map(esc).join(', '):''} can see this project.</div>`:''}</div>
    <div class="sec"><h3>Tasks <small>${p.tasks.filter(t=>t.done).length} of ${p.tasks.length} done</small></h3>
     <div class="key"><span class="o">Open</span><span class="c">Claimed</span><span class="d">Done</span></div><ul class="tasks">${p.tasks.map((t,i)=>`<li class="task ${t.done?'d':t.by?'c':'o'}" id="t-${i}">
@@ -512,7 +513,7 @@ function renderAdmin(){
     ${waiting.length?waiting.map(w=>`<div class="req"><b>${esc(w.title)}</b><span class="tw">by ${esc(w.by)} · ${esc(w.when)}</span><button class="btn" type="button" data-post="approve" data-i="${data.posts.indexOf(w)}">Approve and send</button><button class="btn2" type="button" data-post="decline" data-i="${data.posts.indexOf(w)}">Decline</button></div><p style="margin:6px 0 12px">${esc(w.text)}</p>`).join(''):'<p class="tw">Nothing waiting.</p>'}</div>`;
 }
 function projectForm(p,isNew){
-  const v=p||{id:data.idFormat.next||'',title:'',type:'',date:'',time:'',home:'',area:'',need:'',ins:[],nd:{tools:[],skills:[],supplies:[]},urgent:false,private:false,canSee:[],finished:false};
+  const v=p||{id:data.idFormat.next||'',title:'',type:'',date:'',time:'',home:'',area:'',need:'',ins:[],nd:{tools:[],skills:[],supplies:[]},urgent:false,details:'',private:false,canSee:[],finished:false};
   return `<form class="panel" id="projForm" style="margin-top:0"><h3>${isNew?'New project':'Edit '+esc(v.title)}</h3><div class="grid2">
    <div><label for="fId">Project ID *</label><input id="fId" value="${esc(v.id)}" ${isNew?'':'readonly'} placeholder="${esc(data.idFormat.example)}"><div class="hint">${isNew?'Format: like '+esc(data.idFormat.example)+(data.idFormat.next?'. The next free number is filled in.':''):'The ID can\'t be changed.'}</div></div>
    <div><label for="fTitle">Title *</label><input id="fTitle" value="${esc(v.title)}"></div>
@@ -526,6 +527,7 @@ function projectForm(p,isNew){
    <div><label for="fTools">Tools needed (separate with commas)</label><input id="fTools" value="${esc(v.nd.tools.join(', '))}"></div>
    <div><label for="fSkills">Skills needed</label><input id="fSkills" value="${esc(v.nd.skills.join(', '))}"></div>
    <div class="wide"><label for="fSupplies">Supplies needed</label><input id="fSupplies" value="${esc(v.nd.supplies.join(', '))}"></div>
+   <div class="wide"><label for="fDetails">Private details for signed-up helpers</label><textarea id="fDetails" placeholder="Street address, homeowner's phone, gate code, where to park, anything else">${esc(v.details||'')}</textarea><div class="hint">Only admins can see this. Helpers never see it on the dashboard. Use "Email details to helpers" on the project to send it to everyone signed up.</div></div>
    ${isNew?'<div class="wide"><label for="fTasks">First tasks (one per line)</label><textarea id="fTasks"></textarea></div>':''}
    <div class="wide checks"><label><input type="checkbox" id="fUrgent"${v.urgent?' checked':''}> Urgent need</label><div class="hint">Urgent projects show a red "Urgent need" badge and move to the top of the list until they are finished.</div></div>
    <fieldset class="fset wide"><legend>Who can see it</legend><div class="checks"><label><input type="checkbox" id="fPrivate"${v.private?' checked':''}> Private project</label></div>
@@ -565,7 +567,7 @@ $('switchBtn').addEventListener('click',()=>{pending=null;if(me){me=null;saveAut
 $('okSwitch').addEventListener('click',()=>{$('okDlg').classList.remove('on');me=null;saveAuth(null);openNames(true)});
 $('okYes').addEventListener('click',async()=>{
   $('okYes').disabled=true;$('okYes').textContent='Saving…';$('okErr').hidden=true;
-  try{const j=await call(pending.action,pending.extra);const after=pending.after;pending=null;draft={};$('okDlg').classList.remove('on');take(j);if(after)after();toast('Saved')}
+  try{const j=await call(pending.action,pending.extra);const after=pending.after,mailed=pending.action==='emailCrew';pending=null;draft={};$('okDlg').classList.remove('on');take(j);if(after)after();toast(mailed?'Emailed':'Saved')}
   catch(err){$('okErr').textContent=err.message;$('okErr').hidden=false;$('okYes').disabled=false;$('okYes').textContent='Try again'}});
 $('okNo').addEventListener('click',()=>{$('okDlg').classList.remove('on');const k=pending&&pending.keep;pending=null;if(k){for(const [id,v] of Object.entries(draft)){const el=$(id);if(el)el.value=v}const el=$(k);if(el)el.focus()}else toast('Nothing saved')});
 
@@ -612,6 +614,8 @@ $('sheet').addEventListener('click',e=>{
   if(b.dataset.act==='leave')ask(`Take yourself off "${p.title}"`,'leaveProject',{pid:p.id});
   if(b.dataset.act==='claim')ask(`Claim the task "${t.text}"`,'claimTask',{tid:t.id});
   if(b.dataset.act==='done')ask(t.done?`Mark "${t.text}" as not done`:`Mark "${t.text}" as done`,'toggleDone',{tid:t.id});
+  if(b.dataset.act==='mailcrew'){if(!p.details){toast('Add the private details first (Edit project)');return}
+    ask(`Email the private details for "${p.title}" to the ${p.crew.length} signed-up ${p.crew.length===1?'helper':'helpers'} (${p.crew.join(', ')})`,'emailCrew',{pid:p.id});return}
   if(b.dataset.act==='edit'){editing=p.id;view='admin';location.hash='admin';render();scrollTo(0,$('adminBox').offsetTop-20)}
 });
 $('sheet').addEventListener('submit',e=>{
@@ -630,7 +634,7 @@ $('adminBox').addEventListener('submit',e=>{e.preventDefault();if(e.target.id!==
   const isNew=editing==='new',err=m=>{$('fErr').textContent=m;$('fErr').hidden=false};
   const f={isNew,id:$('fId').value.trim().toUpperCase(),title:$('fTitle').value.trim(),type:$('fType').value.trim(),need:$('fNeed').value.trim(),date:$('fDate').value.trim(),time:$('fTime').value.trim(),home:$('fHome').value.trim(),area:$('fArea').value.trim(),
     ins:lines($('fIns').value),tools:splitList($('fTools').value),skills:splitList($('fSkills').value),supplies:splitList($('fSupplies').value),tasks:isNew?lines($('fTasks').value):[],
-    urgent:$('fUrgent').checked,private:$('fPrivate').checked,canSee:[...document.querySelectorAll('[name=fSee]:checked')].map(x=>x.value),finished:!isNew&&$('fFinished').checked};
+    urgent:$('fUrgent').checked,details:$('fDetails').value.trim(),private:$('fPrivate').checked,canSee:[...document.querySelectorAll('[name=fSee]:checked')].map(x=>x.value),finished:!isNew&&$('fFinished').checked};
   if(!f.title)return err('Please give the project a title.');
   if(isNew&&data.idFormat.pattern&&!new RegExp(data.idFormat.pattern).test(f.id))return err('The Project ID should look like '+data.idFormat.example+'.');
   if(isNew&&data.projects.some(p=>p.id===f.id))return err('Project ID '+f.id+' is already used.');
