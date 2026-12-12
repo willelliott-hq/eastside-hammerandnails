@@ -409,6 +409,10 @@ const GROUP_NAME = 'Hammer and Nails';
 const SITE_URL = 'https://willelliott-hq.github.io/eastside-hammerandnails/';
 // Gets the 8 AM and 5 PM summary of every change. Kept here, never in the page.
 const COORDINATOR_EMAIL = 'coordinator@example.com';
+// The first admin. "setup" adds this person to the Helpers tab as an approved admin,
+// using COORDINATOR_EMAIL above. Type the PIN you want (4 to 6 letters or numbers)
+// before you run setup. You can fill in your phone and other details later under My info.
+const FIRST_ADMIN = null;
 // Secret word for the "send the summary now" link. Change it to something long.
 const SUMMARY_KEY = 'CHANGE-ME';
 // Project ID format.  YYYY = year (2027)   YY = short year (27)
@@ -437,6 +441,9 @@ const TABS = {
 
 // ---------- One-time setup: run this from the Apps Script editor ----------
 function setup() {
+  if (FIRST_ADMIN && !/^[A-Za-z0-9]{4,6}$/.test(String(FIRST_ADMIN.pin || ''))) {
+    throw new Error('Type your PIN (4 to 6 letters or numbers) into FIRST_ADMIN near the top of this file, then run setup again.');
+  }
   const ss = SpreadsheetApp.getActive();
   Object.keys(TABS).forEach(name => {
     const head = TABS[name];
@@ -449,12 +456,30 @@ function setup() {
       sh.setFrozenRows(1);
     }
   });
+  addFirstAdmin();
   const blank = ss.getSheetByName('Sheet1');
   if (blank && blank.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(blank);
   // Summary emails at 8 AM and 5 PM (the script's time zone, see Project Settings).
   ScriptApp.getProjectTriggers().forEach(t => { if (t.getHandlerFunction() === 'sendSummary') ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('sendSummary').timeBased().atHour(8).everyDays(1).create();
   ScriptApp.newTrigger('sendSummary').timeBased().atHour(17).everyDays(1).create();
+}
+
+// Adds FIRST_ADMIN as an approved admin, unless someone with that email is already on the Helpers tab
+// (then it makes sure that person is an approved admin).
+function addFirstAdmin() {
+  if (!FIRST_ADMIN) return;
+  const email = COORDINATOR_EMAIL.toLowerCase();
+  const H = helpers(), h = H.find(x => x.email.toLowerCase() === email);
+  if (h) {
+    setCells('Helpers', h.row, { 'Role': 'Admin', 'Admin status': 'Approved', 'Approved by': 'Automatic (first admin)' });
+    return;
+  }
+  const id = 'H' + String(H.reduce((m, x) => Math.max(m, parseInt(x.id.slice(1), 10) || 0), 0) + 1).padStart(3, '0');
+  addRow('Helpers', {
+    'Helper ID': id, 'Joined': stamp(), 'First name': FIRST_ADMIN.first, 'Last name': FIRST_ADMIN.last, 'Nickname': FIRST_ADMIN.nickname || '',
+    'Email': email, 'Contact by': 'Email', 'PIN': String(FIRST_ADMIN.pin), 'Role': 'Admin', 'Admin status': 'Approved', 'Approved by': 'Automatic (first admin)'
+  });
 }
 
 // ---------- The page talks to these two ----------
