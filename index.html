@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hammer and Nails</title>
-<meta name="claude:search" content="A clickable mock-up of a helper team's public page for home-help projects such as yard cleanup and small repairs. Visitors pick their name, browse projects with task lists, instructions and notes, read and post on a bulletin board, look up helpers by skill and tools, edit their own skills and tools, see a shelf of lendable tools, and join through a volunteer sign-up tab, with a yes or no confirmation before each save. A search bar finds tasks, helpers, notes and bulletin posts and jumps to them with a gray pulse. Looks like a work-crew job board with a denim header, pine-colored task chips and orange highlights.">
+<meta name="description" content="Hammer and Nails helper dashboard: projects, tasks, notes, bulletin board, helpers and tool shelf.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
@@ -48,8 +48,6 @@ main{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 40px;display:grid
 .pc{text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:8px;width:100%}
 .pc:hover{border-color:var(--muted)}
 .pc[aria-current=true]{border-color:var(--or);box-shadow:0 0 0 1px var(--or)}
-.urgchip{background:var(--red);color:var(--card)}
-.pc.urgent{border-left:5px solid var(--red)}
 .pc h3{font-size:19px}
 .meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:14px;color:var(--muted)}
 .meta span{white-space:nowrap}
@@ -179,20 +177,46 @@ footer b{color:#fff}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.sheet{position:static}main.open .list,main.open .filters{display:none}main:not(.open) .sheet{display:none}.back{display:inline-block;margin-bottom:12px}}
 @media(max-width:600px){.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding-bottom:8px}.tabs button{border-radius:10px;background:rgb(255 255 255/.1)}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:4px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--muted);font-weight:600}.stack td:empty{display:none}.hero{padding-top:14px}.tally div{min-width:0;flex:1}.me{margin-left:0;width:100%}.task{grid-template-columns:44px minmax(0,1fr)}.task>:last-child{grid-column:2}.sec,.sh{padding:16px}}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.grid2 .wide{grid-column:1/-1}
+.grid2 label,.fset legend{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.grid2 input,.grid2 select,.grid2 textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
+.grid2 textarea{min-height:90px;resize:vertical}
+.hint{font-size:13px;color:var(--muted);margin-top:3px}
+.fset{border:0;padding:0;margin:0}
+.checks{display:flex;flex-wrap:wrap;gap:6px 16px}
+.checks label{display:flex;align-items:center;gap:6px;font-weight:500;font-size:15px;margin:0}
+.checks input{width:20px;height:20px;min-height:0}
+.toolrow{display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap}.toolrow input[type=text]{flex:1 1 200px}
+.toolrow label{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;margin:0}.toolrow input[type=checkbox]{width:20px;height:20px;min-height:0}
+.err{color:var(--red);font-weight:600;margin:6px 0 0}
+.req{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+.req b{flex:1 1 auto}
+.adminsec{margin-top:24px}.adminsec h3{font-size:20px;margin-bottom:10px}
+.pinrow{display:flex;gap:8px}.pinrow input{margin:0;letter-spacing:.2em;font-weight:700}
+.privchip{background:var(--ink);color:var(--bg)}
+.urgchip{background:var(--red);color:var(--card)}
+.pc.urgent{border-left:5px solid var(--red)}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
+<div style="background:#fff1a8;color:#3a2f00;font-size:15px;padding:10px 16px;text-align:center;line-height:1.4"><b>Sample page with made-up people and projects.</b> Try anything: pick any name and use PIN <b>1234</b>. Will E. and Pastor Mike are admins. Nothing is saved, and no emails are sent.</div>
+<div class="scrim" id="demoMail" role="dialog" aria-modal="true" aria-labelledby="dmH"><div class="dlg" style="width:min(620px,100%)"><h2 id="dmH">Sample: this email would go out</h2><div class="dm-list"></div><div class="row"><button class="btn" type="button" onclick="this.closest('.scrim').classList.remove('on')">Close</button></div></div></div>
+<style>.dm-one{border:1.5px solid var(--line);border-radius:12px;padding:12px;margin:0 0 12px}.dm-one pre{white-space:pre-wrap;font:inherit;font-size:14px;margin:8px 0 0;color:var(--ink)}</style>
 <header class="top">
   <div class="bar">
     <div class="logo">
       <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="9" fill="#f4ddb2"/><rect x="18" y="12" width="5" height="22" rx="2" fill="#8a5a1c"/><rect x="10" y="7" width="20" height="8" rx="2" fill="#2b3444"/><rect x="10" y="7" width="20" height="3" rx="1.5" fill="#56627a"/><rect x="31" y="20" width="2.4" height="13" fill="#d9530a"/><rect x="29" y="18.5" width="6.4" height="2.4" rx="1" fill="#d9530a"/></svg>
-      Hammer and Nails <span class="wn">working name</span>
+      <span id="siteName">Hammer and Nails</span> <span class="wn" id="siteTag">working name</span>
     </div>
-    <div class="me">Working as <b id="meName">nobody yet</b> <button class="ghost" id="switchBtn" type="button">Switch name</button></div>
+    <div class="me">Working as <b id="meName">nobody yet</b> <button class="ghost" id="switchBtn" type="button">Pick my name</button></div>
   </div>
   <div class="hero">
     <div>
+      <!-- HEADING: change the text between <h1> and </h1> -->
       <h1>Helping hands for church families' homes</h1>
+      <!-- SUBHEADING: change the text between <p> and </p> -->
       <p>Yard work, cleanup, small repairs and upkeep. Pick a project, claim a task, and leave a note for the next crew.</p>
     </div>
     <div class="tally" id="tally"></div>
@@ -212,14 +236,16 @@ footer b{color:#fff}
 </main>
 
 <div class="view wrap" data-v="board">
-  <div class="vhead"><h2>Bulletin board</h2><p>Announcements for every helper. Approved posts are also sent by email or text.</p></div>
+  <div class="vhead"><h2>Bulletin board</h2><p>Announcements for every helper. Once an admin approves a post, it is emailed to helpers who chose email.</p></div>
   <div class="two">
     <div class="posts" id="posts"></div>
     <form class="panel" id="postForm"><h3>Post an update</h3>
       <label for="postTitle">Headline</label><input id="postTitle" maxlength="80" placeholder="Short and clear">
       <label for="postText">Message</label><textarea id="postText" placeholder="What does the team need to know?"></textarea>
+      <label for="postProj">About a project (optional)</label><select id="postProj"></select>
+      <div class="hint" style="margin-top:-6px">If the project is an urgent need, the post and its email start with "Urgent need".</div>
       <button class="btn" type="submit">Post it</button>
-      <p class="tw" style="margin:0">Once an admin approves it, your post goes out to every helper by email, text or both, whichever each person chose.</p></form>
+      <p class="tw" style="margin:0">An admin approves each post before it shows here for everyone and goes out by email.</p></form>
   </div>
 </div>
 
@@ -231,7 +257,7 @@ footer b{color:#fff}
 </div>
 
 <div class="view wrap" data-v="me">
-  <div class="vhead"><h2>My info</h2><p>Keep your skills and tools up to date. Changes save to the helper list right away.</p></div>
+  <div class="vhead"><h2>My info</h2><p>Keep your skills, tools and contact details up to date. Changes save to the helper list right away.</p></div>
   <div id="meBox"></div>
 </div>
 
@@ -242,22 +268,59 @@ footer b{color:#fff}
 </div>
 
 <div class="view wrap" data-v="signup">
-  <div class="vhead"><h2>Join the team</h2><p>New here? Tell us how you'd like to help. Will E. (coordinator) will add you to the helper list so you can start saving changes.</p></div>
-  <div id="formBox"></div>
+  <div class="vhead"><h2>Join the team</h2><p>New here? Tell us how you'd like to help. You can start signing up for tasks as soon as you finish.</p></div>
+  <form class="panel" id="joinForm" style="margin-top:0" novalidate>
+    <div class="grid2">
+      <div><label for="jPrefix">Prefix</label><select id="jPrefix"><option value="">None</option><option>Mr.</option><option>Mrs.</option><option>Ms.</option><option>Dr.</option><option>Pastor</option><option>Rev.</option><option value="other">Type my own</option></select><input id="jPrefixO" placeholder="Your prefix" aria-label="Your own prefix" hidden style="margin-top:6px"></div>
+      <div><label for="jSuffix">Suffix</label><select id="jSuffix"><option value="">None</option><option>Jr.</option><option>Sr.</option><option>II</option><option>III</option><option value="other">Type my own</option></select><input id="jSuffixO" placeholder="Your suffix" aria-label="Your own suffix" hidden style="margin-top:6px"></div>
+      <div><label for="jFirst">First name *</label><input id="jFirst" autocomplete="given-name"></div>
+      <div><label for="jMiddle">Middle name</label><input id="jMiddle" autocomplete="additional-name"></div>
+      <div><label for="jLast">Last name *</label><input id="jLast" autocomplete="family-name"></div>
+      <div><label for="jNick">Nickname (optional)</label><input id="jNick"><div class="hint">On this site you show as your nickname, or your first name and last initial.</div></div>
+      <div><label for="jEmail">Email *</label><input id="jEmail" type="email" autocomplete="email"></div>
+      <div><label for="jMobile">Mobile phone</label><input id="jMobile" type="tel" autocomplete="tel"></div>
+      <div class="wide"><label for="jAddress">Street address</label><input id="jAddress" autocomplete="street-address"></div>
+      <fieldset class="fset wide"><legend>How should we contact you?</legend><div class="checks"><label><input type="checkbox" name="jContact" value="Email" checked> Email</label><label><input type="checkbox" name="jContact" value="Text"> Text</label></div></fieldset>
+      <fieldset class="fset wide"><legend>Skills</legend><div class="checks" id="jSkills"></div><input id="jSkillO" placeholder="Other skills, separated by commas (consulting and advice count too)" aria-label="Other skills" style="margin-top:8px"></fieldset>
+      <fieldset class="fset wide"><legend>Tools or a truck you have</legend><div id="jTools"></div><button class="lnk" type="button" id="jMoreTool">+ Add another tool</button></fieldset>
+      <div class="wide"><label for="jFree">When are you usually free?</label><input id="jFree" placeholder="e.g. Saturdays, weekday evenings"></div>
+      <div class="wide"><label for="jNotes">Anything we should know?</label><textarea id="jNotes" placeholder="Physical limits, allergies, anything that helps us plan"></textarea><div class="hint">Your full name, email, phone, address and this note stay private. Only admins can see them.</div></div>
+      <div><label for="jPin">Choose a PIN *</label><input id="jPin" maxlength="6" autocomplete="off" inputmode="text"><div class="hint">4 to 6 letters or numbers. You type it each time you save a change.</div></div>
+      <div><label for="jPin2">Type the PIN again *</label><input id="jPin2" maxlength="6" autocomplete="off"></div>
+      <fieldset class="fset wide"><legend>Admin</legend><div class="checks"><label><input type="checkbox" id="jAdmin"> I am signing up as an admin (for example, the maintenance director)</label></div><div class="hint">Another admin has to approve this. Until then you can do everything a helper can.</div></fieldset>
+    </div>
+    <p class="err" id="jErr" hidden></p>
+    <div><button class="btn" type="submit" id="jGo">Join the team</button></div>
+  </form>
+</div>
+
+<div class="view wrap" data-v="admin">
+  <div class="vhead"><h2>Admin</h2><p>Start and edit projects, approve bulletin posts and approve new admins. To look up a helper's PIN, open the Helpers tab of the workbook.</p></div>
+  <div id="adminBox"></div>
 </div>
 
 <section class="wrap log"><h3>Recent changes</h3><ul id="log"></ul></section>
 
-<footer><div><span>Part of the Eastside Care Team. Questions? Ask <b>Will E.</b>, coordinator.</span><span>Sample data for this mock-up. Changes reset when the page reloads.</span></div></footer>
+<footer><div><span id="footText">Part of the Eastside Care Team. Questions? Ask <b>Will E.</b>, coordinator.</span><span id="conn"></span></div></footer>
 
 <div class="scrim" id="nameDlg" role="dialog" aria-modal="true" aria-labelledby="nameH">
   <div class="dlg">
     <h2 id="nameH">Who's helping today?</h2>
-    <p id="nameP">Pick your name so the team knows who made each change.</p>
-    <input id="nameQ" type="search" placeholder="Type to find your name" autocomplete="off" aria-label="Find your name">
-    <div class="names" id="names"></div>
-    <button class="lnk" id="notListed" type="button">I'm not on the list</button>
-    <p id="notMsg" hidden>No problem. <a href="#signup" id="toSignup">Fill out the sign-up form</a> and Will E. (coordinator) will add you, so you show up here next time.</p>
+    <div id="step1">
+      <p id="nameP">Pick your name so the team knows who made each change.</p>
+      <input id="nameQ" type="search" placeholder="Type to find your name" autocomplete="off" aria-label="Find your name">
+      <div class="names" id="names"></div>
+      <button class="lnk" id="notListed" type="button">I'm not on the list</button>
+      <p id="notMsg" hidden>No problem. <a href="#signup" id="toSignup">Join the team here</a>. It takes about two minutes.</p>
+    </div>
+    <form id="step2" hidden>
+      <p>Hi <b id="pinWho"></b>. Type your PIN. (On this sample page, every PIN is 1234.)</p>
+      <div class="pinrow"><input id="pinIn" maxlength="6" autocomplete="off" aria-label="Your PIN"><button class="btn" type="submit" id="pinGo">Go</button></div>
+      <p class="err" id="pinErr" hidden></p>
+      <button class="lnk" id="forgot" type="button">Forgot PIN? Email it to me</button>
+      <button class="lnk" id="pinBack" type="button" style="margin-left:14px">Not me</button>
+    </form>
+    <div><button class="btn2" id="nameClose" type="button" style="margin-top:8px">Close</button></div>
   </div>
 </div>
 
@@ -266,6 +329,7 @@ footer b{color:#fff}
     <h2 id="okH">Save this change?</h2>
     <div class="chg" id="okWhat"></div>
     <p>Saving as <b id="okWho"></b>. <button class="lnk" id="okSwitch" type="button">Not you?</button></p>
+    <p class="err" id="okErr" hidden></p>
     <div class="row"><button class="btn" id="okYes" type="button">Yes, save</button><button class="btn2" id="okNo" type="button">No, let me fix it</button></div>
   </div>
 </div>
@@ -273,77 +337,708 @@ footer b{color:#fff}
 
 <script>
 {
+// ======================= SETTINGS =======================
+// Paste the Apps Script web app link here (it ends in /exec).
+const SCRIPT_URL='sample';
+// Group details. The big heading and subheading are in the page above (search for HEADING).
+const GROUP={name:'Hammer and Nails',tag:'working name',parent:'Eastside Care Team',contact:'Will E.',contactRole:'coordinator'};
+// Skill choices on the sign-up form, and project types on the new-project form.
+const baseSkills=['Carpentry','Repairs','Yard work','Painting','Plumbing (minor)','Electrical (licensed)','Heavy lifting','Hauling','Cleaning','Organizing','Expert advice'];
+const projectTypes=['Yard work','Cleanup','Repairs','Maintenance','Church property'];
+// ========================================================
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-// Tools: a name, or [name, true] when the helper is willing to lend it.
-const P=(f,l,n,sk,br,av)=>({f,l,n,sk,tl:br.map(x=>Array.isArray(x)?{t:x[0],lend:true}:{t:x,lend:false}),av});
-const people=[
- P('Will','E','',['Organizing','Yard work'],[['Pickup truck',true]],'Sat mornings'),
- P('Mike','H','Pastor Mike',['Carpentry','Repairs'],[['Drill set',true],'Stud finder'],'Weekdays after 3'),
- P('Mike','H','Mikey',['Heavy lifting','Yard work'],[],'Saturdays'),
- P('Dave','R','',['Yard work','Hauling'],['Pickup truck',['Rakes',true]],'Saturdays'),
- P('Sarah','B','',['Painting','Yard work'],[['Hedge trimmer',true]],'Sat afternoons'),
- P('Tom','K','Big Tom',['Heavy lifting','Hauling'],[['Leaf blower',true],['Utility trailer',true]],'Most Saturdays'),
- P('Tom','K','Tommy',['Yard work'],[],'Sundays after church'),
- P('Linda','M','',['Organizing','Cleaning'],[['Shop vac',true]],'Weekday mornings'),
- P('Carlos','G','',['Plumbing (minor)','Repairs'],[['Extension ladder, 24 ft',true]],'Saturdays'),
- P('Jen','W','',['Painting','Cleaning'],[],'Weekends'),
- P('Ray','P','',['Carpentry','Electrical (licensed)'],[['Circular saw',true],'Miter saw'],'By request'),
- P('Grace','T','',['Organizing','Painting'],[],'Sat mornings')];
-const skills=['Carpentry','Repairs','Yard work','Painting','Plumbing (minor)','Electrical (licensed)','Heavy lifting','Hauling','Cleaning','Organizing'];
-// Church-owned tools. Helper tools marked "willing to lend" are added to the shelf automatically.
-const churchTools=['6 ft step ladder','Wheelbarrow','Leaf rakes (6)','Contractor bags and gloves'];
-const posts=[
- {pin:1,sent:'Dec 6',by:'Will E.',when:'Dec 6',title:'Welcome to Hammer and Nails',text:'This is where we post projects, sign up for tasks, and keep each other in the loop. Pick your name each time you visit so we know who did what. Add your skills and tools under My info.'},
- {sent:'Dec 7',by:'Pastor Mike',when:'Dec 7',title:'Men\'s group workday, Saturday Dec 12',text:'We are splitting into two crews: leaf cleanup in the morning and gutters after lunch. Coffee and donuts in the church lot at 8:45.'},
- {urgent:1,sent:'Dec 8',by:'Will E.',when:'Dec 8',title:'Stair railing for Bob and Ellen T.',text:'Their basement stair railing came loose and Ellen nearly fell. We need one more person handy with a drill this Saturday. Sign up on the project.'},
- {by:'Linda M.',when:'Dec 7',title:'Donated: a box of work gloves',text:'A family in the congregation dropped off 20 pairs of gloves. They are on the top shelf of the church shed.'}];
-let skillF='';
-// Shown everywhere on the page: nickname if they gave one, otherwise first name + last initial.
-const label=p=>p.n||(p.f+' '+p.l+'.');
-const full=p=>p.f+' '+p.l+'.'+(p.n?' '+p.n:'');
-let me=null;
-const T=(text,by,done,doneBy)=>({text,by:by||'',done:!!done,doneBy:doneBy||''});
-const projects=[
- {id:'leaves',title:'Fall leaf cleanup',home:'Martha K.',area:'Near the church',date:'Sat, Dec 12',time:'9 to 11:30 AM',type:'Yard work',need:5,crew:['Dave R.','Sarah B.','Big Tom'],
-  tasks:[T('Rake front yard and side beds','Dave R.'),T('Blow leaves off driveway and porch','Big Tom'),T('Bag leaves and set at curb (about 20 bags)'),T('Clear gutters over the back porch (ladder needed)'),T('Trim back the two front hedges','Sarah B.')],
-  ins:['Meet in the church lot at 8:45 AM to carpool.','Martha uses a walker. Keep the walkway clear while you work.','Leaf bags are provided. Bring your own rake and gloves.','Ladder work is two people at all times: one climbs, one holds.'],
-  nd:{tools:['Rakes','Leaf blower','6 ft ladder','Hedge trimmer'],skills:['Yard work','Ladder work (two people)'],supplies:['Leaf bags (provided)','Work gloves']},
-  notes:[{by:'Will E.',when:'Dec 6',text:'Martha says the city leaf pickup is Monday, so bags at the curb by Saturday noon is perfect.'},{by:'Dave R.',when:'Dec 7',text:'I can bring my truck if anything needs to go to the dump.'}]},
- {id:'rail',title:'Loose stair railing and grab bars',home:'Bob and Ellen T.',area:'East side',date:'Sat, Dec 19',time:'10 AM to noon',type:'Repairs',urgent:true,need:2,crew:['Pastor Mike'],
-  tasks:[T('Re-anchor basement stair railing into studs','Pastor Mike'),T('Install two grab bars in main bathroom'),T('Pick up grab bars and anchors (receipt to Will)')],
-  ins:['Experienced drill and stud-finder users only for the grab bars.','Ellen will show you exactly where she wants the bars.','Turn off the bathroom light circuit before drilling near the outlet.'],
-  nd:{tools:['Drill and bits','Stud finder','Level','Tile bit'],skills:['Carpentry','Repairs'],supplies:['2 grab bars','Wall anchors','Longer railing screws']},
-  notes:[{by:'Pastor Mike',when:'Dec 5',text:'Walked through with Bob. Railing brackets are pulled out of drywall, not studs. Easy fix with longer screws.'}]},
- {id:'garage',title:'Garage clean-out and haul away',home:'Jim P.',area:'North side',date:'Sat, Jan 9',time:'9 AM to 1 PM',type:'Cleanup',need:6,crew:[],
-  tasks:[T('Sort items into keep, donate, trash with Jim'),T('Load donations for the thrift store'),T('Haul trash load to the transfer station'),T('Sweep floor and hang tools on wall rack')],
-  ins:['Jim makes every keep or toss call. Ask before moving anything out.','Wear closed-toe shoes. There are old paint cans to set aside.','We need at least one pickup truck or trailer.'],
-  nd:{tools:['Pickup or trailer','Push broom'],skills:['Heavy lifting','Hauling'],supplies:['Contractor bags','Work gloves']},
-  notes:[]},
- {id:'gutter',title:'Gutter clean-out',home:'Gladys W.',area:'Near the church',date:'Sat, Dec 12',time:'1 to 2 PM',type:'Upkeep',need:2,crew:['Carlos G.','Jen W.'],
-  tasks:[T('Clean front and back gutters','Carlos G.'),T('Check downspout by garage for clogs','Jen W.')],
-  ins:['Two people on every ladder.','Gladys asked that we knock on the side door, not the front.'],
-  nd:{tools:['Extension ladder','Gutter scoop','Bucket','Garden hose'],skills:['Ladder work (two people)'],supplies:[]},
-  notes:[{by:'Carlos G.',when:'Dec 7',text:'I have the extension ladder covered.'}]},
- {id:'ramp',title:'Porch ramp touch-up',home:'Ruth A.',area:'South side',date:'Sat, Nov 21',time:'Done',type:'Repairs',need:3,crew:['Ray P.','Grace T.','Will E.'],
-  tasks:[T('Replace two soft deck boards','Ray P.',1,'Ray P.'),T('Add grip strips to ramp','Grace T.',1,'Grace T.'),T('Tighten handrail bolts','Will E.',1,'Will E.')],
-  ins:['Finished. Kept for the record.'],nd:{tools:['Circular saw','Drill'],skills:['Carpentry'],supplies:['Deck boards','Grip tape']},
-  notes:[{by:'Grace T.',when:'Nov 21',text:'All done. Ruth sent cookies for everyone!'}]}];
-const log=[{by:'Dave R.',what:'claimed "Rake front yard and side beds" on Fall leaf cleanup',when:'Dec 7'},{by:'Carlos G.',what:'added a note on Gutter clean-out',when:'Dec 7'},{by:'Will E.',what:'posted Garage clean-out and haul away',when:'Dec 6'}];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let data={helpers:[],churchTools:[],projects:[],posts:[],log:[],idFormat:{}},me=null,auth=null,loaded=false,loadErr='';
+let tab='all',cur='',view='projects',skillF='',editing=null;
+const skillsAll=()=>[...new Set([...baseSkills,...data.helpers.flatMap(h=>h.skills)])];
+const views=()=>[['projects','Projects'],['board','Bulletin board'],['people','Helpers'],['tools','Tool shelf'],['me','My info'],['signup','Join the team'],...(me&&me.isAdmin?[['admin','Admin']]:[])];
 const filt=[['all','All projects'],['need','Needs helpers'],['full','Crew full'],['done','Finished']];
-const views=[['projects','Projects'],['board','Bulletin board'],['people','Helpers'],['tools','Tool shelf'],['me','My info'],['signup','Join the team']];
-// Paste the Google Form's embed link here (Send > <> > copy the src link). Leave empty to show the placeholder.
-const FORM_URL='';
-let tab='all',cur='leaves',view='projects';
-const status=p=>p.tasks.every(t=>t.done)?'done':p.crew.length>=p.need?'full':'need';
+const status=p=>p.finished||(p.tasks.length&&p.tasks.every(t=>t.done))?'done':p.crew.length>=p.need&&p.need>0?'full':'need';
 const stTxt={need:'Needs helpers',full:'Crew full',done:'Finished'};
+const nowTxt=()=>{const d=new Date();return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+const check='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const splitList=s=>String(s||'').split(/\s*[,\n]\s*/).map(x=>x.trim()).filter(Boolean);
+const lines=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+
+// ---------- Talking to the workbook ----------
+// ===================== SAMPLE MODE =====================
+// This copy of the dashboard runs the real workbook script (Code.gs) inside the browser,
+// on made-up people and projects. Nothing is saved: reloading the page starts over.
+// Emails are not sent; a preview shows what would have gone out.
+const DEMO_PIN='1234';
+const demoServer=(function(){
+  const book={};
+  function mk(name){
+    const s={_n:name,d:[],
+      w(){return Math.max(1,...s.d.map(r=>r.length))},
+      getDataRange(){const w=s.w();return {getValues:()=>s.d.length?s.d.map(r=>Array.from({length:w},(_,i)=>r[i]===undefined?'':r[i])):[[]]}},
+      getLastRow(){return s.d.length},getLastColumn(){return s.d.length?s.w():0},getMaxColumns(){return s.w()+20},getMaxRows(){return s.d.length+1000},
+      insertColumnsAfter(){},setFrozenRows(){},
+      getRange(r,c,nr,nc){nr=nr||1;nc=nc||1;const g={
+        getValues(){const out=[];for(let i=0;i<nr;i++){const row=s.d[r-1+i]||[];out.push(Array.from({length:nc},(_,j)=>row[c-1+j]===undefined?'':row[c-1+j]))}return out},
+        setValues(v){v.forEach((row,i)=>{s.d[r-1+i]=s.d[r-1+i]||[];row.forEach((x,j)=>s.d[r-1+i][c-1+j]=x)});for(let k=0;k<s.d.length;k++)s.d[k]=s.d[k]||[];return g},
+        setValue(x){if(nr>50)return g;s.d[r-1]=s.d[r-1]||[];s.d[r-1][c-1]=x;for(let k=0;k<s.d.length;k++)s.d[k]=s.d[k]||[];return g},
+        setNumberFormat(){return g},setFontWeight(){return g}};return g}};
+    return s}
+  const SpreadsheetApp={getActive:()=>({getSheetByName:n=>book[n]||null,insertSheet:n=>(book[n]=mk(n)),getSheets:()=>Object.values(book),deleteSheet(){}})};
+  const cache={};const CacheService={getScriptCache:()=>({get:k=>cache[k]||null,put:(k,v)=>cache[k]=v,remove:k=>delete cache[k]})};
+  const LockService={getScriptLock:()=>({waitLock(){},releaseLock(){}})};
+  const outbox=[];
+  const MailApp={getRemainingDailyQuota:()=>100,sendEmail(a,b,c){const m=typeof a==='object'?a:{to:a,subject:b,body:c};outbox.push(m)}};
+  const pad=n=>String(n).padStart(2,'0');
+  const Utilities={formatDate:d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+  const Session={getScriptTimeZone:()=>''};
+  const ScriptApp={getProjectTriggers:()=>[],deleteTrigger(){},newTrigger:()=>({timeBased:()=>({atHour:()=>({everyDays:()=>({create(){}})})})})};
+  const ContentService={MimeType:{JSON:'json'},createTextOutput:s=>({s,setMimeType(){return this}})};
+/*********************************************************************
+ Hammer and Nails dashboard: Google Apps Script
+ ---------------------------------------------------------------------
+ This script sits inside the Google workbook. The dashboard page sends
+ every save here; the script checks the helper's PIN, writes to the
+ right tab, and sends the emails.
+
+ How to install: see "Setup steps" (setup-steps.md). In short:
+   1. Paste this whole file into Extensions > Apps Script (Code.gs).
+   2. Change the settings below, then run "setup" once.
+   3. Deploy > New deployment > Web app (Execute as: Me,
+      Who has access: Anyone). Copy the link into the page.
+*********************************************************************/
+
+// ===================== SETTINGS YOU CAN CHANGE =====================
+const GROUP_NAME = 'Hammer and Nails';
+const SITE_URL = 'https://willelliott-hq.github.io/eastside-hammerandnails/';
+// Gets the 8 AM and 5 PM summary of every change. Kept here, never in the page.
+const COORDINATOR_EMAIL = 'coordinator@example.com';
+// Secret word for the "send the summary now" link. Change it to something long.
+const SUMMARY_KEY = 'CHANGE-ME';
+// Project ID format.  YYYY = year (2027)   YY = short year (27)
+//                     #   = one digit      ?  = one capital letter
+//                     anything else is typed exactly as shown.
+// Examples: 'YYYY-###' gives 2027-001   '????-###' gives YARD-001   'P###' gives P001
+const PROJECT_ID_FORMAT = 'YYYY-###';
+// ===================================================================
+
+const TABS = {
+  'Helpers': ['Helper ID', 'Joined', 'Prefix', 'First name', 'Middle name', 'Last name', 'Suffix', 'Nickname',
+    'Email', 'Mobile', 'Street address', 'Contact by', 'PIN', 'Role', 'Admin status', 'Approved by',
+    'Usually free', 'Anything we should know',
+    'Skill 1', 'Skill 2', 'Skill 3', 'Skill 4', 'Skill 5', 'Skill 6',
+    'Tool 1', 'Tool 1 lend', 'Tool 2', 'Tool 2 lend', 'Tool 3', 'Tool 3 lend',
+    'Tool 4', 'Tool 4 lend', 'Tool 5', 'Tool 5 lend', 'Tool 6', 'Tool 6 lend'],
+  'Church tools': ['Tool', 'Kept at', 'Notes'],
+  'Projects': ['Project ID', 'Title', 'Type', 'Date', 'Time', 'For', 'Area', 'Helpers needed', 'Crew',
+    'Instructions', 'Tools needed', 'Skills needed', 'Supplies needed', 'Urgent', 'Finished', 'Private', 'Can see', 'Private details', 'Details sent',
+    'Created by', 'Created'],
+  'Tasks': ['Task ID', 'Project ID', 'Task', 'Claimed by', 'Done', 'Done by', 'Added by', 'Added'],
+  'Notes': ['Project ID', 'When', 'By', 'Note'],
+  'Bulletin': ['Post ID', 'When', 'By', 'Headline', 'Message', 'Pinned', 'Status', 'Approved by', 'Sent', 'Project ID'],
+  'Change log': ['When', 'Project ID', 'Who', 'What', 'Summary sent']
+};
+
+// ---------- One-time setup: run this from the Apps Script editor ----------
+function setup() {
+  const ss = SpreadsheetApp.getActive();
+  Object.keys(TABS).forEach(name => {
+    const head = TABS[name];
+    const sh = ss.getSheetByName(name) || ss.insertSheet(name);
+    if (sh.getMaxColumns() < head.length) sh.insertColumnsAfter(sh.getMaxColumns(), head.length - sh.getMaxColumns());
+    // Plain text everywhere, so a PIN like 0042 keeps its zeros and dates stay as typed.
+    sh.getRange(1, 1, sh.getMaxRows(), sh.getMaxColumns()).setNumberFormat('@');
+    if (sh.getLastRow() === 0) {
+      sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
+      sh.setFrozenRows(1);
+    }
+  });
+  const blank = ss.getSheetByName('Sheet1');
+  if (blank && blank.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(blank);
+  // Summary emails at 8 AM and 5 PM (the script's time zone, see Project Settings).
+  ScriptApp.getProjectTriggers().forEach(t => { if (t.getHandlerFunction() === 'sendSummary') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('sendSummary').timeBased().atHour(8).everyDays(1).create();
+  ScriptApp.newTrigger('sendSummary').timeBased().atHour(17).everyDays(1).create();
+}
+
+// ---------- The page talks to these two ----------
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  if (p.summary && SUMMARY_KEY !== 'CHANGE-ME' && p.summary === SUMMARY_KEY) {
+    const n = sendSummary();
+    return ContentService.createTextOutput(n ? 'Summary sent: ' + n + ' changes.' : 'No new changes since the last summary.');
+  }
+  return ContentService.createTextOutput(GROUP_NAME + ' dashboard script is running.');
+}
+
+function doPost(e) {
+  let out;
+  const lock = LockService.getScriptLock();
+  try {
+    const b = JSON.parse(e.postData.contents);
+    const fn = ACTIONS[b.action];
+    if (!fn) throw new Error('Unknown request.');
+    lock.waitLock(20000);
+    try { out = fn(b); } finally { lock.releaseLock(); }
+  } catch (err) {
+    out = { ok: false, error: err.message };
+  }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// ---------- Everything the page can ask for ----------
+const ACTIONS = {
+  load(b) { return reply(b.id ? auth(b) : null); },
+
+  signup(b) {
+    const f = b.form || {};
+    const clean = k => String(f[k] || '').trim();
+    const first = clean('first'), last = clean('last'), email = clean('email').toLowerCase();
+    const nick = clean('nickname').replace(/,/g, '');
+    const pin = clean('pin');
+    if (!first || !last) throw new Error('Please fill in your first and last name.');
+    if (!/^\S+@\S+\.\S+$/.test(email)) throw new Error('Please check your email address.');
+    if (!/^[A-Za-z0-9]{4,6}$/.test(pin)) throw new Error('Your PIN must be 4 to 6 letters or numbers.');
+    const H = helpers();
+    if (H.some(h => h.email.toLowerCase() === email)) throw new Error('That email is already signed up. Pick your name and use "Forgot PIN" instead.');
+    const label = nick || (first + ' ' + last.charAt(0) + '.');
+    if (H.some(h => h.label.toLowerCase() === label.toLowerCase())) throw new Error('Someone already shows as "' + label + '". Please add a nickname so the team can tell you apart.');
+    const wantsAdmin = !!f.admin;
+    const firstAdmin = wantsAdmin && !H.some(h => h.isAdmin);
+    const id = 'H' + String(H.reduce((m, h) => Math.max(m, parseInt(h.id.slice(1), 10) || 0), 0) + 1).padStart(3, '0');
+    const row = {
+      'Helper ID': id, 'Joined': stamp(), 'Prefix': clean('prefix'), 'First name': first, 'Middle name': clean('middle'),
+      'Last name': last, 'Suffix': clean('suffix'), 'Nickname': nick, 'Email': email, 'Mobile': clean('mobile'),
+      'Street address': clean('address'), 'Contact by': (f.contact || []).join(', '), 'PIN': pin,
+      'Role': wantsAdmin ? 'Admin' : 'Helper', 'Admin status': wantsAdmin ? (firstAdmin ? 'Approved' : 'Pending') : '',
+      'Approved by': firstAdmin ? 'Automatic (first admin)' : '', 'Usually free': clean('free'), 'Anything we should know': clean('notes')
+    };
+    writeSkillsTools(row, f.skills || [], f.tools || []);
+    addRow('Helpers', row);
+    logChange('', label, 'joined the team' + (wantsAdmin && !firstAdmin ? ' and asked to be an admin' : ''));
+    if (wantsAdmin && !firstAdmin) {
+      notifyAdmins('Admin request: ' + label,
+        label + ' (' + first + ' ' + last + ', ' + email + ') signed up and asked to be an admin.\n\n' +
+        'Another admin needs to approve it. Open the dashboard, pick your name, and go to the Admin tab.\n' + SITE_URL);
+    }
+    return reply(helpers().find(h => h.id === id));
+  },
+
+  forgotPin(b) {
+    const h = helpers().find(x => x.id === String(b.id || ''));
+    if (!h || !h.email) throw new Error('We have no email address for that name. Please ask an admin for your PIN.');
+    const cache = CacheService.getScriptCache();
+    if (cache.get('fp_' + h.id)) throw new Error('We already sent it a few minutes ago. Check your inbox and spam folder.');
+    MailApp.sendEmail(h.email, GROUP_NAME + ': your PIN',
+      'Hi ' + (h.nick || h.first) + ',\n\nYour PIN for the ' + GROUP_NAME + ' dashboard is: ' + h.pin +
+      '\n\nPick your name on the dashboard and type this PIN to save changes.\n' + SITE_URL +
+      '\n\nIf you did not ask for this, you can ignore this email.');
+    cache.put('fp_' + h.id, '1', 600);
+    return { ok: true, sentTo: h.email.replace(/^(.).*(@.*)$/, '$1•••$2') };
+  },
+
+  joinProject(b) {
+    const u = auth(b), p = findProject(b.pid, u);
+    const crew = list(p.row['Crew']);
+    if (!crew.includes(u.label)) { crew.push(u.label); setCells('Projects', p.row, { 'Crew': crew.join(', ') }); }
+    logChange(p.id, u.label, 'signed up for ' + p.row['Title']);
+    return reply(u);
+  },
+
+  leaveProject(b) {
+    const u = auth(b), p = findProject(b.pid, u);
+    setCells('Projects', p.row, { 'Crew': list(p.row['Crew']).filter(c => c !== u.label).join(', ') });
+    table('Tasks').list.filter(t => t['Project ID'] === p.id && t['Claimed by'] === u.label && !yes(t['Done']))
+      .forEach(t => setCells('Tasks', t, { 'Claimed by': '' }));
+    logChange(p.id, u.label, 'can no longer help with ' + p.row['Title']);
+    return reply(u);
+  },
+
+  claimTask(b) {
+    const u = auth(b), t = findTask(b.tid, u);
+    if (t.row['Claimed by'] && t.row['Claimed by'] !== u.label) throw new Error(t.row['Claimed by'] + ' already claimed that task.');
+    setCells('Tasks', t.row, { 'Claimed by': u.label });
+    const crew = list(t.project.row['Crew']);
+    if (!crew.includes(u.label)) { crew.push(u.label); setCells('Projects', t.project.row, { 'Crew': crew.join(', ') }); }
+    logChange(t.project.id, u.label, 'claimed "' + t.row['Task'] + '" on ' + t.project.row['Title']);
+    return reply(u);
+  },
+
+  toggleDone(b) {
+    const u = auth(b), t = findTask(b.tid, u);
+    const done = !yes(t.row['Done']);
+    const change = { 'Done': done ? 'Yes' : '', 'Done by': done ? u.label : '' };
+    if (done && !t.row['Claimed by']) change['Claimed by'] = u.label;
+    setCells('Tasks', t.row, change);
+    logChange(t.project.id, u.label, (done ? 'finished "' : 'reopened "') + t.row['Task'] + '" on ' + t.project.row['Title']);
+    return reply(u);
+  },
+
+  addTask(b) {
+    const u = auth(b), p = findProject(b.pid, u), text = need(b.text, 'Please type the task.');
+    addRow('Tasks', { 'Task ID': newId('T'), 'Project ID': p.id, 'Task': text, 'Added by': u.label, 'Added': stamp() });
+    logChange(p.id, u.label, 'added the task "' + text + '" to ' + p.row['Title']);
+    return reply(u);
+  },
+
+  addNote(b) {
+    const u = auth(b), p = findProject(b.pid, u), text = need(b.text, 'Please type the note.');
+    addRow('Notes', { 'Project ID': p.id, 'When': stamp(), 'By': u.label, 'Note': text });
+    logChange(p.id, u.label, 'added a note on ' + p.row['Title']);
+    return reply(u);
+  },
+
+  post(b) {
+    const u = auth(b);
+    const title = need(b.title, 'Please add a headline.'), text = need(b.text, 'Please add a message.');
+    // Optional link to a project. Private projects can't be linked, because approved posts are emailed to everyone.
+    const pr = b.projectId ? table('Projects').list.find(r => r['Project ID'] === b.projectId && !yes(r['Private'])) : null;
+    if (b.projectId && !pr) throw new Error('That project was not found.');
+    addRow('Bulletin', { 'Post ID': newId('B'), 'When': stamp(), 'By': u.label, 'Headline': title, 'Message': text, 'Status': 'Waiting', 'Project ID': pr ? pr['Project ID'] : '' });
+    logChange('', u.label, 'posted "' + title + '" to the bulletin board (waiting for approval)');
+    notifyAdmins((pr && isUrgent(pr['Project ID']) ? URGENT + ' ' : '') + 'Bulletin post to approve: ' + title,
+      u.label + ' posted to the bulletin board:\n\n' + title + '\n' + text +
+      '\n\nTo approve it, open the dashboard, pick your name, and go to the Admin tab.\n' + SITE_URL);
+    return reply(u);
+  },
+
+  updateMe(b) {
+    const u = auth(b), f = b.form || {};
+    const row = {};
+    if (f.skills) writeSkillsTools(row, f.skills, null);
+    if (f.tools) writeSkillsTools(row, null, f.tools);
+    const contact = { email: 'Email', mobile: 'Mobile', address: 'Street address', free: 'Usually free' };
+    Object.keys(contact).forEach(k => { if (f[k] !== undefined) row[contact[k]] = String(f[k]).trim(); });
+    if (f.contact) row['Contact by'] = f.contact.join(', ');
+    if (row['Email'] !== undefined && !/^\S+@\S+\.\S+$/.test(row['Email'])) throw new Error('Please check your email address.');
+    setCells('Helpers', u.row, row);
+    logChange('', u.label, b.what || 'updated their info');
+    return reply(helpers().find(h => h.id === u.id));
+  },
+
+  // ----- Admins only -----
+  saveProject(b) {
+    const u = auth(b, true), f = b.form || {};
+    const P = table('Projects');
+    const title = need(f.title, 'Please give the project a title.');
+    const row = {
+      'Title': title, 'Type': f.type || '', 'Date': f.date || '', 'Time': f.time || '', 'For': f.home || '', 'Area': f.area || '',
+      'Helpers needed': String(f.need || ''), 'Instructions': (f.ins || []).join('\n'),
+      'Tools needed': (f.tools || []).join(', '), 'Skills needed': (f.skills || []).join(', '), 'Supplies needed': (f.supplies || []).join(', '),
+      'Urgent': f.urgent ? 'Yes' : '', 'Private details': String(f.details || '').trim(), 'Finished': f.finished ? 'Yes' : '', 'Private': f.private ? 'Yes' : '', 'Can see': f.private ? (f.canSee || []).join(', ') : ''
+    };
+    if (f.isNew) {
+      const id = String(f.id || '').trim().toUpperCase();
+      if (!idRegex().test(id)) throw new Error('The Project ID should look like ' + idExample() + '.');
+      if (P.list.some(r => String(r['Project ID']).toUpperCase() === id)) throw new Error('Project ID ' + id + ' is already used.');
+      row['Project ID'] = id; row['Created by'] = u.label; row['Created'] = stamp(); row['Crew'] = '';
+      addRow('Projects', row);
+      (f.tasks || []).forEach(t => addRow('Tasks', { 'Task ID': newId('T'), 'Project ID': id, 'Task': t, 'Added by': u.label, 'Added': stamp() }));
+      logChange(id, u.label, 'started the project ' + title + (f.urgent ? ' (URGENT NEED)' : '') + (f.private ? ' (private)' : ''));
+    } else {
+      const p = findProject(f.id, u);
+      setCells('Projects', p.row, row);
+      logChange(p.id, u.label, 'updated the project details of ' + title);
+    }
+    isUrgent.ids = null;
+    return reply(u);
+  },
+
+  decideAdmin(b) {
+    const u = auth(b, true), h = helpers().find(x => x.id === b.hid);
+    if (!h || h.row['Admin status'] !== 'Pending') throw new Error('That request was already handled.');
+    if (h.id === u.id) throw new Error('Another admin has to approve your own request.');
+    const ok = b.decision === 'approve';
+    setCells('Helpers', h.row, ok ? { 'Admin status': 'Approved', 'Approved by': u.label } : { 'Role': 'Helper', 'Admin status': 'Declined', 'Approved by': u.label });
+    logChange('', u.label, (ok ? 'approved ' : 'declined ') + h.label + ' as an admin');
+    if (ok) MailApp.sendEmail(h.email, GROUP_NAME + ': you are now an admin',
+      'Hi ' + (h.nick || h.first) + ',\n\n' + u.label + ' approved your admin request. Pick your name on the dashboard and you will see the Admin tab.\n' + SITE_URL);
+    return reply(u);
+  },
+
+  // Emails the project's private details (address, phone, gate code...) to everyone signed up for it.
+  // These details stay in the workbook and are never shown on the dashboard.
+  emailCrew(b) {
+    const u = auth(b, true), p = findProject(b.pid, u), r = p.row;
+    const details = need(r['Private details'], 'Add the private details first: open Edit project and fill in "Private details for signed-up helpers".');
+    const crew = list(r['Crew']);
+    if (!crew.length) throw new Error('Nobody has signed up for this project yet.');
+    const H = helpers(), people = crew.map(l => H.find(h => h.label === l)).filter(Boolean);
+    const to = people.filter(h => h.email).map(h => h.email);
+    const noEmail = crew.filter(l => !people.some(h => h.label === l && h.email));
+    if (!to.length) throw new Error('None of the signed-up helpers has an email address saved.');
+    if (MailApp.getRemainingDailyQuota() < to.length + 1) throw new Error('The daily email limit has been reached. Please try again tomorrow.');
+    const T = table('Tasks').list.filter(t => t['Project ID'] === p.id && !yes(t['Done']));
+    const body = [
+      'Hi! Thank you for signing up for ' + r['Title'] + '.',
+      '',
+      [r['Date'], r['Time']].filter(String).join(', '),
+      r['For'] ? 'For: ' + r['For'] + (r['Area'] ? ', ' + r['Area'] : '') : '',
+      '',
+      'Details (please keep these private):',
+      details,
+      r['Instructions'] ? '\nInstructions:\n' + r['Instructions'] : '',
+      T.length ? '\nTasks still open:\n' + T.map(t => '• ' + t['Task'] + (t['Claimed by'] ? ' (' + t['Claimed by'] + ')' : '')).join('\n') : '',
+      b.note ? '\nNote from ' + u.label + ':\n' + String(b.note).trim() : '',
+      '',
+      'Signed up: ' + crew.join(', '),
+      'Project page: ' + SITE_URL + '#' + p.id,
+      'Questions? Reply to this email.'
+    ].filter(x => x !== null).join('\n').replace(/\n{3,}/g, '\n\n');
+    MailApp.sendEmail({ to: COORDINATOR_EMAIL, bcc: to.join(','),
+      subject: GROUP_NAME + ': ' + (isUrgent(p.id) ? URGENT + ' ' : '') + 'Details for ' + r['Title'] + (r['Date'] ? ' (' + r['Date'] + ')' : ''), body: body });
+    const sent = 'Emailed to ' + to.length + ' helper' + (to.length === 1 ? '' : 's') + ' on ' + nice(stamp()) + (noEmail.length ? '. No email saved for: ' + noEmail.join(', ') : '');
+    setCells('Projects', r, { 'Details sent': sent });
+    logChange(p.id, u.label, 'emailed the project details for ' + r['Title'] + ' to the signed-up helpers');
+    return reply(u);
+  },
+
+  decidePost(b) {
+    const u = auth(b, true), B = table('Bulletin');
+    const r = B.list.find(x => x['Post ID'] === b.postId);
+    if (!r) throw new Error('That post was not found.');
+    const d = b.decision;
+    if (d === 'pin' || d === 'unpin') {
+      setCells('Bulletin', r, { 'Pinned': d === 'pin' ? 'Yes' : '' });
+      logChange('', u.label, (d === 'pin' ? 'pinned "' : 'unpinned "') + r['Headline'] + '"');
+      return reply(u);
+    }
+    if (r['Status'] !== 'Waiting') throw new Error('That post was already handled.');
+    if (d === 'decline') {
+      setCells('Bulletin', r, { 'Status': 'Declined', 'Approved by': u.label });
+      logChange('', u.label, 'declined the post "' + r['Headline'] + '"');
+      return reply(u);
+    }
+    setCells('Bulletin', r, { 'Status': 'Approved', 'Approved by': u.label, 'Sent': emailEveryone(r) });
+    logChange('', u.label, 'approved the post "' + r['Headline'] + '"');
+    return reply(u);
+  }
+};
+
+// ---------- Checking who is saving ----------
+function auth(b, adminOnly) {
+  const id = String(b.id || ''), pin = String(b.pin || '').trim();
+  const cache = CacheService.getScriptCache(), key = 'fail_' + id;
+  const fails = Number(cache.get(key) || 0);
+  if (fails >= 5) throw new Error('Too many wrong tries. Wait 15 minutes, or ask an admin for your PIN.');
+  const h = helpers().find(x => x.id === id);
+  if (!h) throw new Error('We could not find that name. Please pick it again.');
+  if (!pin || h.pin.toUpperCase() !== pin.toUpperCase()) {
+    cache.put(key, String(fails + 1), 900);
+    throw new Error('That PIN does not match. Try again, or tap "Forgot PIN".');
+  }
+  cache.remove(key);
+  if (adminOnly && !h.isAdmin) throw new Error('Only admins can do that.');
+  return h;
+}
+
+// ---------- What the page gets back ----------
+function reply(u) {
+  const H = helpers();
+  const T = table('Tasks').list, N = table('Notes').list, B = table('Bulletin').list;
+  const projects = table('Projects').list.filter(r => r['Project ID'] && canSee(r, u)).map(r => {
+    const id = r['Project ID'];
+    return {
+      id: id, title: r['Title'], type: r['Type'], date: r['Date'], time: r['Time'], home: r['For'], area: r['Area'],
+      need: Number(r['Helpers needed']) || 0, crew: list(r['Crew']), ins: String(r['Instructions'] || '').split('\n').map(s => s.trim()).filter(String),
+      nd: { tools: list(r['Tools needed']), skills: list(r['Skills needed']), supplies: list(r['Supplies needed']) },
+      urgent: yes(r['Urgent']), details: u && u.isAdmin ? r['Private details'] || '' : undefined, detailsSent: u && u.isAdmin ? r['Details sent'] || '' : undefined, finished: yes(r['Finished']), private: yes(r['Private']), canSee: list(r['Can see']), createdBy: r['Created by'],
+      tasks: T.filter(t => t['Project ID'] === id).map(t => ({ id: t['Task ID'], text: t['Task'], by: t['Claimed by'], done: yes(t['Done']), doneBy: t['Done by'] })),
+      notes: N.filter(n => n['Project ID'] === id).map(n => ({ by: n['By'], when: nice(n['When']), text: n['Note'] }))
+    };
+  });
+  const seen = {}; projects.forEach(p => seen[p.id] = true);
+  const out = {
+    ok: true,
+    me: u ? {
+      id: u.id, label: u.label, isAdmin: u.isAdmin, adminPending: u.row['Admin status'] === 'Pending',
+      email: u.email, mobile: u.row['Mobile'], address: u.row['Street address'], contact: list(u.row['Contact by']),
+      free: u.row['Usually free'], skills: u.skills, tools: u.tools
+    } : null,
+    helpers: H.map(h => ({ id: h.id, label: h.label, skills: h.skills, tools: h.tools, free: h.row['Usually free'], isAdmin: h.isAdmin })),
+    churchTools: table('Church tools').list.filter(r => r['Tool']).map(r => ({ t: r['Tool'], where: r['Kept at'] })),
+    projects: projects,
+    posts: B.filter(r => r['Status'] === 'Approved' || (u && (u.isAdmin || r['By'] === u.label) && r['Status'] === 'Waiting'))
+      .map(r => ({ id: r['Post ID'], when: nice(r['When']), by: r['By'], title: r['Headline'], text: r['Message'], pin: yes(r['Pinned']), status: r['Status'], sent: r['Sent'], project: r['Project ID'] || '', urgent: isUrgent(r['Project ID']) })),
+    log: table('Change log').list.filter(r => !r['Project ID'] || seen[r['Project ID']]).slice(-30).reverse()
+      .map(r => ({ by: r['Who'], what: r['What'], when: nice(r['When']) })),
+    idFormat: { example: idExample(), pattern: idRegex().source, next: nextId() }
+  };
+  if (u && u.isAdmin) {
+    out.admin = { requests: H.filter(h => h.row['Admin status'] === 'Pending').map(h => ({ id: h.id, label: h.label, name: h.first + ' ' + h.last, email: h.email, joined: nice(h.row['Joined']) })) };
+  }
+  return out;
+}
+
+function canSee(r, u) {
+  if (!yes(r['Private'])) return true;
+  if (!u) return false;
+  return u.isAdmin || r['Created by'] === u.label || list(r['Can see']).includes(u.label) || list(r['Crew']).includes(u.label);
+}
+
+// ---------- Emails ----------
+// Emails and bulletin posts about an urgent, unfinished project start with this.
+const URGENT = 'URGENT NEED:';
+function isUrgent(id) {
+  if (!id) return false;
+  if (!isUrgent.ids) isUrgent.ids = table('Projects').list.filter(r => yes(r['Urgent']) && !yes(r['Finished'])).map(r => r['Project ID']);
+  return isUrgent.ids.indexOf(id) >= 0;
+}
+
+function notifyAdmins(subject, body) {
+  const to = helpers().filter(h => h.isAdmin && h.email).map(h => h.email);
+  if (to.indexOf(COORDINATOR_EMAIL) < 0) to.push(COORDINATOR_EMAIL);
+  MailApp.sendEmail({ to: to.join(','), subject: GROUP_NAME + ': ' + subject, body: body });
+}
+
+// Approved bulletin posts go by email to every helper who chose email.
+// A free Gmail account can email about 100 people a day, so check what is left first.
+function emailEveryone(r) {
+  const to = helpers().filter(h => h.email && /email/i.test(h.row['Contact by'])).map(h => h.email);
+  if (!to.length) return 'No helpers chose email';
+  if (MailApp.getRemainingDailyQuota() < to.length) return 'Not sent: daily email limit reached';
+  MailApp.sendEmail({ to: COORDINATOR_EMAIL, bcc: to.join(','), subject: GROUP_NAME + ': ' + (isUrgent(r['Project ID']) ? URGENT + ' ' : '') + r['Headline'],
+    body: r['Message'] + '\n\n- ' + r['By'] + '\n\nSee the dashboard: ' + SITE_URL });
+  return 'Emailed to ' + to.length + ' helper' + (to.length === 1 ? '' : 's') + ' on ' + nice(stamp());
+}
+
+// Runs at 8 AM and 5 PM, and from the secret link. Emails the coordinator every change since last time.
+function sendSummary() {
+  const L = table('Change log');
+  const fresh = L.list.filter(r => r['What'] && !r['Summary sent']);
+  if (!fresh.length) return 0;
+  const lines = fresh.map(r => '• ' + nice(r['When']) + (r['Project ID'] ? ' [' + r['Project ID'] + ']' : '') + (isUrgent(r['Project ID']) ? ' ' + URGENT : '') + '  ' + r['Who'] + ' ' + r['What']);
+  const anyUrgent = fresh.some(r => isUrgent(r['Project ID']));
+  MailApp.sendEmail(COORDINATOR_EMAIL, GROUP_NAME + ': ' + (anyUrgent ? URGENT + ' ' : '') + fresh.length + ' change' + (fresh.length === 1 ? '' : 's') + ' since the last summary',
+    lines.join('\n') + '\n\nDashboard: ' + SITE_URL);
+  const when = stamp();
+  fresh.forEach(r => setCells('Change log', r, { 'Summary sent': when }));
+  return fresh.length;
+}
+
+// ---------- Reading and writing the tabs ----------
+function sheet(name) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(name);
+  if (!sh) throw new Error('The "' + name + '" tab is missing. Run setup again.');
+  return sh;
+}
+
+function table(name) {
+  const sh = sheet(name);
+  const values = sh.getDataRange().getValues();
+  const head = (values[0] || []).map(String);
+  const rows = values.slice(1).map((v, i) => {
+    const o = { _r: i + 2 };
+    head.forEach((h, c) => { if (h) o[h] = typeof v[c] === 'string' ? v[c].trim() : (v[c] instanceof Date ? Utilities.formatDate(v[c], Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm') : String(v[c])); });
+    return o;
+  }).filter(o => head.some(h => h && o[h] !== ''));
+  return { sh: sh, head: head, list: rows };
+}
+
+function col(sh, head, name) {
+  let c = head.indexOf(name);
+  if (c >= 0) return c + 1;
+  // A new Skill or Tool slot is needed: add the column at the end.
+  if (sh.getMaxColumns() <= head.length) sh.insertColumnsAfter(sh.getMaxColumns(), 1);
+  head.push(name);
+  sh.getRange(1, head.length).setValue(name).setFontWeight('bold');
+  sh.getRange(1, head.length, sh.getMaxRows(), 1).setNumberFormat('@');
+  return head.length;
+}
+
+function addRow(name, obj) {
+  const sh = sheet(name);
+  const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
+  Object.keys(obj).forEach(k => col(sh, head, k));
+  const r = sh.getLastRow() + 1;
+  const range = sh.getRange(r, 1, 1, head.length);
+  range.setNumberFormat('@');
+  range.setValues([head.map(h => obj[h] !== undefined ? String(obj[h]) : '')]);
+}
+
+function setCells(name, row, obj) {
+  const sh = sheet(name);
+  const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
+  Object.keys(obj).forEach(k => {
+    const c = col(sh, head, k);
+    sh.getRange(row._r, c).setNumberFormat('@').setValue(String(obj[k]));
+    row[k] = String(obj[k]);
+  });
+}
+
+function logChange(pid, who, what) {
+  addRow('Change log', { 'When': stamp(), 'Project ID': pid || '', 'Who': who, 'What': what });
+}
+
+function helpers() {
+  return table('Helpers').list.filter(r => r['Helper ID']).map(r => {
+    const first = r['First name'] || '', last = r['Last name'] || '', nick = r['Nickname'] || '';
+    const skills = [], tools = [];
+    Object.keys(r).forEach(k => {
+      if (/^Skill \d+$/.test(k) && r[k]) skills.push(r[k]);
+      const m = k.match(/^Tool (\d+)$/);
+      if (m && r[k]) tools.push({ t: r[k], lend: yes(r['Tool ' + m[1] + ' lend']) });
+    });
+    return {
+      row: r, id: r['Helper ID'], first: first, last: last, nick: nick, email: r['Email'] || '', pin: String(r['PIN'] || ''),
+      label: nick || (first + ' ' + last.charAt(0) + '.'), skills: skills, tools: tools,
+      isAdmin: /^admin$/i.test(r['Role']) && r['Admin status'] === 'Approved'
+    };
+  });
+}
+
+// Puts skills into Skill 1, Skill 2... and tools into Tool 1 / Tool 1 lend... (clears unused slots).
+function writeSkillsTools(row, skills, tools) {
+  const head = sheet('Helpers').getRange(1, 1, 1, sheet('Helpers').getLastColumn()).getValues()[0].map(String);
+  if (skills) {
+    const slots = Math.max(skills.length, head.filter(h => /^Skill \d+$/.test(h)).length);
+    for (let i = 0; i < slots; i++) row['Skill ' + (i + 1)] = skills[i] ? String(skills[i]).trim() : '';
+  }
+  if (tools) {
+    const slots = Math.max(tools.length, head.filter(h => /^Tool \d+$/.test(h)).length);
+    for (let i = 0; i < slots; i++) {
+      row['Tool ' + (i + 1)] = tools[i] ? String(tools[i].t).trim() : '';
+      row['Tool ' + (i + 1) + ' lend'] = tools[i] && tools[i].lend ? 'Yes' : '';
+    }
+  }
+}
+
+function findProject(pid, u) {
+  const r = table('Projects').list.find(x => x['Project ID'] === pid);
+  if (!r || !canSee(r, u)) throw new Error('That project was not found. It may have been removed.');
+  return { id: pid, row: r };
+}
+
+function findTask(tid, u) {
+  const t = table('Tasks').list.find(x => x['Task ID'] === tid);
+  if (!t) throw new Error('That task was not found. It may have been removed.');
+  return { row: t, project: findProject(t['Project ID'], u) };
+}
+
+// ---------- Project IDs ----------
+function idRegex() {
+  const src = PROJECT_ID_FORMAT.replace(/[.*+^${}()|[\]\\]/g, '\\$&')
+    .replace(/YYYY/g, '\\d{4}').replace(/YY/g, '\\d{2}').replace(/#/g, '\\d').replace(/\?/g, '[A-Z]');
+  return new RegExp('^' + src + '$');
+}
+function fillId(n, letters) {
+  const y = String(new Date().getFullYear());
+  let s = PROJECT_ID_FORMAT.replace(/YYYY/g, y).replace(/YY/g, y.slice(2)).replace(/#+/, m => String(n).padStart(m.length, '0'));
+  let i = 0;
+  return s.replace(/\?/g, () => (letters || 'ABCD').charAt(i++) || 'A');
+}
+function idExample() { return fillId(1, 'YARD'); }
+function nextId() {
+  if (PROJECT_ID_FORMAT.indexOf('?') >= 0) return '';
+  const used = {};
+  table('Projects').list.forEach(r => used[String(r['Project ID']).toUpperCase()] = true);
+  const digits = (PROJECT_ID_FORMAT.match(/#+/) || ['###'])[0].length;
+  let last = 0;
+  for (let k = 1; k < Math.min(Math.pow(10, digits), 10000); k++) if (used[fillId(k)]) last = k;
+  return fillId(last + 1);
+}
+
+// ---------- Small helpers ----------
+function stamp() { return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm'); }
+function nice(s) {
+  const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}):(\d{2}))?/);
+  if (!m) return String(s || '');
+  const mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+m[2] - 1];
+  if (!m[4]) return mon + ' ' + (+m[3]);
+  const h = +m[4], ap = h < 12 ? 'AM' : 'PM';
+  return mon + ' ' + (+m[3]) + ', ' + ((h % 12) || 12) + ':' + m[5] + ' ' + ap;
+}
+function list(s) { return String(s || '').split(/\s*[,\n]\s*/).map(x => x.trim()).filter(String); }
+function yes(s) { return /^(yes|y|true|x)$/i.test(String(s || '').trim()); }
+function need(s, msg) { const v = String(s || '').trim(); if (!v) throw new Error(msg); return v; }
+let idCount = 0;
+function newId(prefix) { return prefix + Date.now().toString(36).toUpperCase() + (idCount++).toString(36).toUpperCase(); }
+
+  setup();
+    // ----- Made-up sample data -----
+  const Y=String(new Date().getFullYear());
+  const H=(id,first,last,nick,role,st,free,skills,tools)=>{const r={'Helper ID':id,'Joined':Y+'-12-06 10:00','First name':first,'Last name':last,'Nickname':nick,
+    'Email':first.toLowerCase()+'.'+last.toLowerCase()+'@example.com','Mobile':'555-0100','Street address':'(private)','Contact by':'Email','PIN':DEMO_PIN,
+    'Role':role,'Admin status':st,'Approved by':st==='Approved'?'Will E.':'','Usually free':free};
+    skills.forEach((s,i)=>r['Skill '+(i+1)]=s);tools.forEach((t,i)=>{const a=Array.isArray(t)?t:[t,false];r['Tool '+(i+1)]=a[0];r['Tool '+(i+1)+' lend']=a[1]?'Yes':''});addRow('Helpers',r)};
+  H('H01','Will','E','','Admin','Approved','Sat mornings',['Organizing','Yard work'],[['Pickup truck',true]]);
+  H('H02','Mike','H','Pastor Mike','Admin','Approved','Weekdays after 3',['Carpentry','Repairs'],[['Drill set',true],'Stud finder']);
+  H('H03','Mike','H','Mikey','Helper','','Saturdays',['Heavy lifting','Yard work'],[]);
+  H('H04','Dave','R','','Helper','','Saturdays',['Yard work','Hauling'],['Pickup truck',['Rakes',true]]);
+  H('H05','Sarah','B','','Helper','','Sat afternoons',['Painting','Yard work'],[['Hedge trimmer',true]]);
+  H('H06','Tom','K','Big Tom','Helper','','Most Saturdays',['Heavy lifting','Hauling'],[['Leaf blower',true],['Utility trailer',true]]);
+  H('H07','Tom','K','Tommy','Helper','','Sundays after church',['Yard work'],[]);
+  H('H08','Linda','M','','Helper','','Weekday mornings',['Organizing','Cleaning'],[['Shop vac',true]]);
+  H('H09','Carlos','G','','Helper','','Saturdays',['Plumbing (minor)','Repairs'],[['Extension ladder, 24 ft',true]]);
+  H('H10','Jen','W','','Helper','','Weekends',['Painting','Cleaning'],[]);
+  H('H11','Ray','P','','Helper','','By request',['Carpentry','Electrical (licensed)'],[['Circular saw',true],'Miter saw']);
+  H('H12','Grace','T','','Helper','','Sat mornings',['Organizing','Painting'],[]);
+  H('H13','Gary','S','','Admin','Pending','Weekdays',['Repairs','Electrical (licensed)'],[['Generator',false]]);
+  ['6 ft step ladder|Church shed','Wheelbarrow|Church shed','Leaf rakes (6)|Church shed','Contractor bags and gloves|Fellowship hall closet'].forEach(x=>{const [t,k]=x.split('|');addRow('Church tools',{'Tool':t,'Kept at':k})});
+  const id=n=>Y+'-'+String(n).padStart(3,'0');
+  const P=(n,o,tasks,notes)=>{addRow('Projects',Object.assign({'Project ID':id(n),'Created by':'Will E.','Created':Y+'-12-05 09:00'},o));
+    tasks.forEach((t,i)=>addRow('Tasks',{'Task ID':'T'+n+'-'+i,'Project ID':id(n),'Task':t[0],'Claimed by':t[1]||'','Done':t[2]?'Yes':'','Done by':t[2]?t[1]:'','Added by':'Will E.','Added':Y+'-12-05 09:00'}));
+    notes.forEach(x=>addRow('Notes',{'Project ID':id(n),'When':x[1],'By':x[0],'Note':x[2]}))};
+  P(1,{'Title':'Fall leaf cleanup','Type':'Yard work','Date':'Sat, Dec 19','Time':'9 to 11:30 AM','For':'Martha K.','Area':'Near the church','Helpers needed':'5','Crew':'Dave R., Sarah B., Big Tom',
+    'Instructions':'Meet in the church lot at 8:45 AM to carpool.\nMartha uses a walker. Keep the walkway clear while you work.\nLeaf bags are provided. Bring your own rake and gloves.\nLadder work is two people at all times: one climbs, one holds.',
+    'Tools needed':'Rakes, Leaf blower, 6 ft ladder, Hedge trimmer','Skills needed':'Yard work, Ladder work (two people)','Supplies needed':'Leaf bags (provided), Work gloves',
+    'Private details':'Address: 123 Sample Lane (made-up)\nMartha\'s phone: 555-0123\nPark on the street, not the driveway. Side gate code 4455.'},
+    [['Rake front yard and side beds','Dave R.'],['Blow leaves off driveway and porch','Big Tom'],['Bag leaves and set at curb (about 20 bags)'],['Clear gutters over the back porch (ladder needed)'],['Trim back the two front hedges','Sarah B.']],
+    [['Will E.',Y+'-12-06 18:20','Martha says the city leaf pickup is Monday, so bags at the curb by Saturday noon is perfect.'],['Dave R.',Y+'-12-07 07:45','I can bring my truck if anything needs to go to the dump.']]);
+  P(2,{'Title':'Loose stair railing and grab bars','Type':'Repairs','Date':'Sat, Dec 19','Time':'10 AM to noon','For':'Bob and Ellen T.','Area':'East side','Helpers needed':'2','Crew':'Pastor Mike','Urgent':'Yes',
+    'Instructions':'Experienced drill and stud-finder users only for the grab bars.\nEllen will show you exactly where she wants the bars.\nTurn off the bathroom light circuit before drilling near the outlet.',
+    'Tools needed':'Drill and bits, Stud finder, Level, Tile bit','Skills needed':'Carpentry, Repairs','Supplies needed':'2 grab bars, Wall anchors, Longer railing screws',
+    'Private details':'Address: 45 Example Court (made-up)\nBob\'s cell: 555-0145\nUse the back door. Their dog is friendly but loud.'},
+    [['Re-anchor basement stair railing into studs','Pastor Mike'],['Install two grab bars in main bathroom'],['Pick up grab bars and anchors (receipt to Will)']],
+    [['Pastor Mike',Y+'-12-05 16:10','Walked through with Bob. Railing brackets are pulled out of drywall, not studs. Easy fix with longer screws.']]);
+  P(3,{'Title':'Garage clean-out and haul away','Type':'Cleanup','Date':'Sat, Jan 9','Time':'9 AM to 1 PM','For':'Jim P.','Area':'North side','Helpers needed':'6','Crew':'',
+    'Instructions':'Jim makes every keep or toss call. Ask before moving anything out.\nWear closed-toe shoes. There are old paint cans to set aside.\nWe need at least one pickup truck or trailer.',
+    'Tools needed':'Pickup or trailer, Push broom','Skills needed':'Heavy lifting, Hauling','Supplies needed':'Contractor bags, Work gloves'},
+    [['Sort items into keep, donate, trash with Jim'],['Load donations for the thrift store'],['Haul trash load to the transfer station'],['Sweep floor and hang tools on wall rack']],[]);
+  P(4,{'Title':'Gutter clean-out','Type':'Upkeep','Date':'Sat, Dec 12','Time':'1 to 2 PM','For':'Gladys W.','Area':'Near the church','Helpers needed':'2','Crew':'Carlos G., Jen W.',
+    'Instructions':'Two people on every ladder.\nGladys asked that we knock on the side door, not the front.','Tools needed':'Extension ladder, Gutter scoop, Bucket, Garden hose','Skills needed':'Ladder work (two people)'},
+    [['Clean front and back gutters','Carlos G.'],['Check downspout by garage for clogs','Jen W.']],[['Carlos G.',Y+'-12-07 12:00','I have the extension ladder covered.']]);
+  P(5,{'Title':'Fellowship hall ceiling tiles','Type':'Church property','Date':'Tue, Jan 5','Time':'6 to 8 PM','For':'Church grounds','Area':'Fellowship hall','Helpers needed':'3','Crew':'','Private':'Yes','Can see':'Ray P.','Created by':'Pastor Mike',
+    'Instructions':'Replace the water-stained tiles by the kitchen.\nTiles are stacked in the storage room.','Tools needed':'6 ft step ladder, Utility knife','Skills needed':'Repairs'},
+    [['Swap 14 stained ceiling tiles'],['Check the roof flashing above the kitchen']],[]);
+  P(6,{'Title':'Porch ramp touch-up','Type':'Repairs','Date':'Sat, Nov 21','Time':'Done','For':'Ruth A.','Area':'South side','Helpers needed':'3','Crew':'Ray P., Grace T., Will E.','Finished':'Yes',
+    'Instructions':'Finished. Kept for the record.','Tools needed':'Circular saw, Drill','Skills needed':'Carpentry','Supplies needed':'Deck boards, Grip tape','Details sent':'Emailed to 3 helpers on Nov 18, 7:30 PM'},
+    [['Replace two soft deck boards','Ray P.',1],['Add grip strips to ramp','Grace T.',1],['Tighten handrail bolts','Will E.',1]],[['Grace T.',Y+'-11-21 13:00','All done. Ruth sent cookies for everyone!']]);
+  const B=(n,by,when,title,text,o)=>addRow('Bulletin',Object.assign({'Post ID':'B'+n,'When':when,'By':by,'Headline':title,'Message':text,'Status':'Approved','Approved by':'Will E.','Sent':'Emailed to 10 helpers'},o||{}));
+  B(1,'Will E.',Y+'-12-06 09:00','Welcome to Hammer and Nails','This is where we post projects, sign up for tasks, and keep each other in the loop. Pick your name each time you visit so we know who did what. Add your skills and tools under My info.',{'Pinned':'Yes'});
+  B(2,'Pastor Mike',Y+'-12-07 08:00',"Men's group workday, Saturday Dec 19",'We are splitting into two crews: leaf cleanup in the morning and the stair railing after lunch. Coffee and donuts in the church lot at 8:45.');
+  B(3,'Will E.',Y+'-12-08 19:00','Stair railing for Bob and Ellen T.','Their basement stair railing came loose and Ellen nearly fell. We need one more person handy with a drill. Sign up on the project.',{'Project ID':id(2)});
+  B(4,'Linda M.',Y+'-12-09 10:30','Donated: a box of work gloves','A family in the congregation dropped off 20 pairs of gloves. Where should we keep them?',{'Status':'Waiting','Approved by':'','Sent':''});
+  [['Dave R.',1,'claimed "Rake front yard and side beds"'],['Carlos G.',4,'added a note on Gutter clean-out'],['Will E.',3,'started the project Garage clean-out and haul away']].forEach((x,i)=>logChange(id(x[1]),x[0],x[2]));
+
+  return {run(body){outbox.length=0;const out=JSON.parse(doPost({postData:{contents:JSON.stringify(body)}}).s);return {out,mail:outbox.slice()}}};
+})();
+function showSampleMail(list){
+  if(!list.length)return;const box=document.getElementById('demoMail');
+  box.querySelector('.dm-list').innerHTML=list.map(m=>{const n=(m.bcc?m.bcc.split(','):[]).length;
+    const who=m.bcc?`${n} ${n===1?'helper':'helpers'} (hidden copies), plus the coordinator`:/,/.test(m.to)?'the admins':'the coordinator';
+    return `<div class="dm-one"><div class="tw">To: ${esc(who)}</div><b>${esc(m.subject)}</b><pre>${esc(m.body)}</pre></div>`}).join('');
+  box.classList.add('on');box.querySelector('button').focus()}
+// =======================================================
+
+async function call(action,extra){
+  {const r=demoServer.run(Object.assign({action},auth||{},extra||{}));if(!r.out.ok)throw new Error(r.out.error||'Something went wrong.');setTimeout(()=>showSampleMail(r.mail),350);return r.out}
+  if(!SCRIPT_URL)throw new Error('The dashboard is not connected to the workbook yet.');
+  let res;
+  try{res=await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action},auth||{},extra||{}))})}
+  catch(e){throw new Error('Could not reach the workbook. Check your internet connection and try again.')}
+  let j;try{j=await res.json()}catch(e){throw new Error('The workbook sent back something unexpected. Please try again.')}
+  if(!j.ok)throw new Error(j.error||'Something went wrong. Please try again.');
+  return j;
+}
+function take(j){data=j;me=j.me||null;loaded=true;loadErr='';if(!views().some(v=>v[0]===view))view='projects';render()}
+function saveAuth(a){auth=a;try{a?sessionStorage.setItem('hn_sample_auth',JSON.stringify(a)):sessionStorage.removeItem('hn_sample_auth')}catch(e){}}
+
+// ---------- Search ----------
 function searchAll(q){
   const words=q.toLowerCase().split(/\s+/).filter(Boolean),hit=t=>words.every(w=>t.toLowerCase().includes(w)),out=[];
-  projects.forEach(p=>{
-    p.tasks.forEach((t,i)=>{const ctx=p.title+(t.by?' · '+t.by:'')+(t.done?' · done':'');if(hit(t.text+' '+ctx))out.push({k:'Task',t:t.text,c:ctx,go:{view:'projects',p:p.id,el:`t-${p.id}-${i}`}})});
-    p.notes.forEach((n,i)=>{const ctx=p.title+' · '+n.by+' · '+n.when;if(hit(n.text+' '+ctx))out.push({k:'Note',t:n.text,c:ctx,go:{view:'projects',p:p.id,el:`n-${p.id}-${i}`}})})});
-  people.forEach((h,i)=>{const sk=h.sk.join(', '),tl=h.tl.map(x=>x.t).join(', ');if(hit(label(h)+' '+h.f+' '+sk+' '+tl))out.push({k:'Helper',t:label(h),c:[sk,tl].filter(Boolean).join(' · '),go:{view:'people',el:`h-${i}`}})});
-  posts.forEach((b,i)=>{if(hit(b.title+' '+b.text+' '+b.by))out.push({k:'Bulletin',t:b.title,c:b.by+' · '+b.when,go:{view:'board',el:`b-${i}`}})});
+  data.projects.forEach(p=>{
+    if(hit(p.title+' '+p.id+' '+p.type+' '+p.area))out.push({k:'Project',t:p.title,c:[p.id,p.date].filter(Boolean).join(' · '),go:{view:'projects',p:p.id,el:'sheet'}});
+    p.tasks.forEach((t,i)=>{const ctx=p.title+(t.by?' · '+t.by:'')+(t.done?' · done':'');if(hit(t.text+' '+ctx))out.push({k:'Task',t:t.text,c:ctx,go:{view:'projects',p:p.id,el:`t-${i}`}})});
+    p.notes.forEach((n,i)=>{const ctx=p.title+' · '+n.by+' · '+n.when;if(hit(n.text+' '+ctx))out.push({k:'Note',t:n.text,c:ctx,go:{view:'projects',p:p.id,el:`n-${i}`}})})});
+  data.helpers.forEach((h,i)=>{const sk=h.skills.join(', '),tl=h.tools.map(x=>x.t).join(', ');if(hit(h.label+' '+sk+' '+tl))out.push({k:'Helper',t:h.label,c:[sk,tl].filter(Boolean).join(' · '),go:{view:'people',el:`h-${i}`}})});
+  data.posts.forEach((b,i)=>{if(hit(b.title+' '+b.text+' '+b.by))out.push({k:'Bulletin',t:b.title,c:b.by+' · '+b.when,go:{view:'board',el:`b-${i}`}})});
   return out;
 }
 const hl=(txt,q)=>{let h=esc(txt);q.toLowerCase().split(/\s+/).filter(Boolean).forEach(w=>{const e=esc(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');h=h.replace(new RegExp('('+e+')(?![^<]*>)','gi'),'<mark>$1</mark>')});return h};
@@ -363,105 +1058,180 @@ function goTo(x){
   setTimeout(()=>{const el=$(x.go.el);if(!el)return;el.scrollIntoView({block:'center'});
     el.classList.remove('found');void el.offsetWidth;el.classList.add('found');setTimeout(()=>el.classList.remove('found'),3000)},80);
 }
-const nowTxt=()=>{const d=new Date();return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+', '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
-const check='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
+// ---------- Drawing the page ----------
 function renderTop(){
-  const open=projects.filter(p=>status(p)!=='done');
+  const open=data.projects.filter(p=>status(p)!=='done');
   const openTasks=open.reduce((a,p)=>a+p.tasks.filter(t=>!t.by&&!t.done).length,0);
-  $('tally').innerHTML=[[people.length,'helpers'],[open.length,'open projects'],[openTasks,'unclaimed tasks']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('');
-  $('tabs').innerHTML=views.map(([k,l])=>`<button type="button" data-view="${k}" aria-pressed="${view===k}">${l}</button>`).join('');
+  $('tally').innerHTML=[[data.helpers.length,'helpers'],[open.length,'open projects'],[openTasks,'unclaimed tasks']].map(([n,l])=>`<div><b>${loaded?n:'–'}</b><span>${l}</span></div>`).join('');
+  $('tabs').innerHTML=views().map(([k,l])=>`<button type="button" data-view="${k}" aria-pressed="${view===k}">${l}</button>`).join('');
   $('filters').innerHTML=filt.map(([k,l])=>`<button type="button" data-tab="${k}" aria-pressed="${tab===k}">${l}</button>`).join('');
   document.querySelectorAll('.view').forEach(v=>v.hidden=v.dataset.v!==view);
-  $('meName').textContent=me?label(me):'nobody yet';
+  $('meName').textContent=me?me.label:'nobody yet';
+  $('switchBtn').textContent=me?'Switch name':'Pick my name';
+  $('conn').textContent=!SCRIPT_URL?'Not connected to the workbook yet.':loadErr?'Could not reach the workbook.':'Sample data. Nothing is saved; reloading starts over.';
 }
 function renderList(){
-  const ps=projects.filter(p=>tab==='all'||status(p)===tab).map((p,i)=>[p,i]).sort((a,b)=>(!!(b[0].urgent&&status(b[0])!=='done')-!!(a[0].urgent&&status(a[0])!=='done'))||a[1]-b[1]).map(x=>x[0]);
+  if(!loaded){$('list').innerHTML=`<div class="empty">${!SCRIPT_URL?'This page is not connected to the workbook yet.':loadErr?esc(loadErr)+' <br><button class="btn2" type="button" id="retry" style="margin-top:10px">Try again</button>':'Loading projects…'}</div>`;return}
+  const ps=data.projects.filter(p=>tab==='all'||status(p)===tab).map((p,i)=>[p,i]).sort((a,b)=>(!!(b[0].urgent&&status(b[0])!=='done')-!!(a[0].urgent&&status(a[0])!=='done'))||a[1]-b[1]).map(x=>x[0]);
   $('list').innerHTML=ps.length?ps.map(p=>{const s=status(p),d=p.tasks.filter(t=>t.done).length;
-   return `<button class="pc${p.urgent&&s!=='done'?' urgent':''}" type="button" data-p="${p.id}" aria-current="${p.id===cur}">
-    <div class="meta">${p.urgent&&s!=='done'?'<span class="chip urgchip">Urgent need</span>':''}<span class="chip">${esc(p.type)}</span><span class="st ${s}">${stTxt[s]}</span></div>
+   return `<button class="pc${p.urgent&&s!=='done'?' urgent':''}" type="button" data-p="${esc(p.id)}" aria-current="${p.id===cur}">
+    <div class="meta">${p.urgent&&s!=='done'?'<span class="chip urgchip">Urgent need</span>':''}${p.type?`<span class="chip">${esc(p.type)}</span>`:''}${p.private?'<span class="chip privchip">Private</span>':''}<span class="st ${s}">${stTxt[s]}</span></div>
     <h3>${esc(p.title)}</h3>
-    <div class="meta"><span>${esc(p.date)}</span><span>${esc(p.home)}, ${esc(p.area)}</span><span><b>${p.crew.length}</b> ${p.crew.length===1?'helper':'helpers'}</span></div>
+    <div class="meta"><span>${esc(p.id)}</span>${p.date?`<span>${esc(p.date)}</span>`:''}${p.home||p.area?`<span>${esc([p.home,p.area].filter(Boolean).join(', '))}</span>`:''}<span><b>${p.crew.length}</b> ${p.crew.length===1?'helper':'helpers'}</span></div>
     <div class="prog" aria-label="${d} of ${p.tasks.length} tasks done"><i style="width:${p.tasks.length?d/p.tasks.length*100:0}%"></i></div>
-    <div class="tw">${d} of ${p.tasks.length} tasks done</div></button>`}).join(''):'<div class="empty">No projects here right now.</div>';
+    <div class="tw">${d} of ${p.tasks.length} tasks done</div></button>`}).join(''):`<div class="empty">${data.projects.length?'No projects here right now.':'No projects yet.'+(me&&me.isAdmin?' Start one from the Admin tab.':'')}</div>`;
 }
 function renderSheet(){
-  const p=projects.find(x=>x.id===cur);if(!p){$('sheet').innerHTML='';return}
-  const s=status(p),mine=me&&p.crew.includes(label(me));
-  $('sheet').innerHTML=`<article class="sheet">
-   <div class="sh"><div class="meta" style="margin:0 0 8px">${p.urgent&&s!=='done'?'<span class="chip urgchip">Urgent need</span>':''}<span class="chip" style="background:var(--card)">${esc(p.type)}</span><span class="st ${s}">${stTxt[s]}</span></div>
+  const p=data.projects.find(x=>x.id===cur);if(!p){$('sheet').innerHTML='';return}
+  const s=status(p),mine=me&&p.crew.includes(me.label);
+  $('sheet').innerHTML=`<article class="sheet" id="sheetCard">
+   <div class="sh"><div class="meta" style="margin:0 0 8px">${p.urgent&&s!=='done'?'<span class="chip urgchip">Urgent need</span>':''}${p.type?`<span class="chip" style="background:var(--card)">${esc(p.type)}</span>`:''}${p.private?'<span class="chip privchip">Private</span>':''}<span class="st ${s}">${stTxt[s]}</span><span>${esc(p.id)}</span></div>
     <h2>${esc(p.title)}</h2>
-    <div class="meta"><span><b>${esc(p.date)}</b></span><span>${esc(p.time)}</span><span>For ${esc(p.home)}, ${esc(p.area)}</span></div>
+    <div class="meta">${p.date?`<span><b>${esc(p.date)}</b></span>`:''}${p.time?`<span>${esc(p.time)}</span>`:''}${p.home||p.area?`<span>For ${esc([p.home,p.area].filter(Boolean).join(', '))}</span>`:''}</div>
     <div class="row">${s==='done'?'':mine?`<button class="btn2" type="button" data-act="leave">I can't make it</button>`:`<button class="btn" type="button" data-act="join">I can help</button>`}
-     <span class="tw" style="color:var(--pineink)">${p.crew.length} ${p.crew.length===1?'helper':'helpers'} (hoping for ${p.need}): ${p.crew.length?p.crew.map(esc).join(', '):'nobody yet'}</span></div></div>
+     ${me&&me.isAdmin?`<button class="btn2" type="button" data-act="edit">Edit project</button>${p.crew.length&&s!=='done'?`<button class="btn2" type="button" data-act="mailcrew">Email details to helpers</button>`:''}`:''}
+     <span class="tw" style="color:var(--pineink)">${p.crew.length} ${p.crew.length===1?'helper':'helpers'}${p.need?` (hoping for ${p.need})`:''}: ${p.crew.length?p.crew.map(esc).join(', '):'nobody yet'}</span></div>
+    ${me&&me.isAdmin&&p.detailsSent?`<div class="tw" style="color:var(--pineink);margin-top:8px">Details: ${esc(p.detailsSent)}</div>`:''}
+    ${p.private?`<div class="tw" style="color:var(--pineink);margin-top:8px">Private: only admins${p.canSee.length?' and '+p.canSee.map(esc).join(', '):''} can see this project.</div>`:''}</div>
    <div class="sec"><h3>Tasks <small>${p.tasks.filter(t=>t.done).length} of ${p.tasks.length} done</small></h3>
-    <div class="key"><span class="o">Open</span><span class="c">Claimed</span><span class="d">Done</span></div><ul class="tasks">${p.tasks.map((t,i)=>`<li class="task ${t.done?'d':t.by?'c':'o'}" id="t-${p.id}-${i}">
+    <div class="key"><span class="o">Open</span><span class="c">Claimed</span><span class="d">Done</span></div><ul class="tasks">${p.tasks.map((t,i)=>`<li class="task ${t.done?'d':t.by?'c':'o'}" id="t-${i}">
      <button class="ck" type="button" data-act="done" data-i="${i}" aria-label="${t.done?'Mark not done':'Mark done'}: ${esc(t.text)}">${t.done?check:''}</button>
      <div><div class="tt">${esc(t.text)}</div>${t.done?`<div class="tw">Done by ${esc(t.doneBy)}</div>`:''}</div>
-     ${t.by?`<span class="who">${esc(t.by)}</span>`:t.done?'':`<button class="claim" type="button" data-act="claim" data-i="${i}">I'll do it</button>`}</li>`).join('')}</ul>
+     ${t.by?`<span class="who">${esc(t.by)}</span>`:t.done?'':`<button class="claim" type="button" data-act="claim" data-i="${i}">I'll do it</button>`}</li>`).join('')||'<li class="tw">No tasks yet.</li>'}</ul>
     ${s==='done'?'':`<form class="add" data-form="task"><input id="newTask" placeholder="Add a task" aria-label="New task"><button class="btn2" type="submit">Add task</button></form>`}</div>
-   <div class="sec"><h3>Instructions</h3><ol class="ins">${p.ins.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
-    <div class="priv">Once you sign up, the coordinator sends you the street address and the homeowner's phone number by email or text, whichever you prefer. They are never posted here.</div></div>
+   ${p.ins.length?`<div class="sec"><h3>Instructions</h3><ol class="ins">${p.ins.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:'<div class="sec"><h3>Instructions</h3><p class="tw" style="margin:0">None yet.</p>'}
+    <div class="priv">Once you sign up, the ${esc(GROUP.contactRole)} sends you the street address and the homeowner's phone number by email or text, whichever you prefer. They are never posted here.</div></div>
    <div class="sec"><h3>What's needed</h3><div class="needs">${[['Tools','tools'],['Skills','skills'],['Supplies','supplies']].map(([h,k])=>`<div><h4>${h}</h4>${p.nd[k].length?`<ul>${p.nd[k].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<div class="tw">None</div>'}</div>`).join('')}</div></div>
    <div class="sec"><h3>Notes <small>${p.notes.length}</small></h3>
-    <div class="notes">${p.notes.length?p.notes.map((n,ni)=>`<div class="note" id="n-${p.id}-${ni}"><div class="tw"><b>${esc(n.by)}</b> · ${esc(n.when)}</div><div>${esc(n.text)}</div></div>`).join(''):'<div class="tw">No notes yet. Be the first.</div>'}</div>
+    <div class="notes">${p.notes.length?p.notes.map((n,ni)=>`<div class="note" id="n-${ni}"><div class="tw"><b>${esc(n.by)}</b> · ${esc(n.when)}</div><div>${esc(n.text)}</div></div>`).join(''):'<div class="tw">No notes yet. Be the first.</div>'}</div>
     <form class="add" data-form="note"><textarea id="newNote" placeholder="Leave a note for the crew" aria-label="New note"></textarea><button class="btn2" type="submit">Add note</button></form></div>
   </article>`;
 }
-function renderLog(){$('log').innerHTML=log.slice(0,6).map(l=>`<li><b>${esc(l.by)}</b> ${esc(l.what)} <span>· ${esc(l.when)}</span></li>`).join('')}
+function renderLog(){$('log').innerHTML=data.log.length?data.log.slice(0,8).map(l=>`<li><b>${esc(l.by)}</b> ${esc(l.what)} <span>· ${esc(l.when)}</span></li>`).join(''):'<li class="tw">No changes yet.</li>'}
 function renderBoard(){
-  const ps=[...posts.filter(p=>p.pin),...posts.filter(p=>!p.pin).reverse()];
-  $('posts').innerHTML=ps.map(p=>`<article class="post${p.pin?' pin':''}" id="b-${posts.indexOf(p)}"><div class="tw"${p.pin?' style="color:inherit"':''}>${p.pin?'<b>Pinned</b> · ':''}<b>${esc(p.by)}</b> · ${esc(p.when)}</div><h3>${p.urgent?'<span class="chip urgchip" style="vertical-align:middle;margin-right:6px">Urgent need</span>':''}${esc(p.title)}</h3><p>${esc(p.text)}</p><div class="sent${p.sent?'':' wait'}">${p.sent?'Sent to all helpers by email and text · '+esc(p.sent):'Waiting for admin approval before it is sent'}</div></article>`).join('');
+  const pp=$('postProj'),keep=pp.value,open=data.projects.filter(p=>!p.private&&status(p)!=='done');
+  pp.innerHTML='<option value="">None</option>'+open.map(p=>`<option value="${esc(p.id)}">${p.urgent?'URGENT NEED: ':''}${esc(p.title)} (${esc(p.id)})</option>`).join('');
+  if(open.some(p=>p.id===keep))pp.value=keep;
+  const ps=[...data.posts.filter(p=>p.pin&&p.status==='Approved'),...data.posts.filter(p=>!(p.pin&&p.status==='Approved')).reverse()];
+  $('posts').innerHTML=ps.length?ps.map(p=>{const i=data.posts.indexOf(p),pin=p.pin&&p.status==='Approved';return `<article class="post${pin?' pin':''}" id="b-${i}"><div class="tw"${pin?' style="color:inherit"':''}>${pin?'<b>Pinned</b> · ':''}<b>${esc(p.by)}</b> · ${esc(p.when)}</div><h3>${p.urgent?'<span class="chip urgchip" style="vertical-align:middle;margin-right:6px">Urgent need</span>':''}${esc(p.title)}</h3>${p.project?`<div class="tw">About <a href="#${esc(p.project)}" data-goproj="${esc(p.project)}">${esc((data.projects.find(x=>x.id===p.project)||{title:p.project}).title)}</a></div>`:''}<p>${esc(p.text)}</p>
+   <div class="sent${p.status==='Approved'?'':' wait'}">${p.status==='Approved'?(p.sent?esc(p.sent):'Approved'):'Waiting for admin approval'}</div>
+   ${me&&me.isAdmin?`<div class="row" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">${p.status==='Waiting'?`<button class="btn" type="button" data-post="approve" data-i="${i}">Approve and send</button><button class="btn2" type="button" data-post="decline" data-i="${i}">Decline</button>`:`<button class="btn2" type="button" data-post="${p.pin?'unpin':'pin'}" data-i="${i}">${p.pin?'Unpin':'Pin to top'}</button>`}</div>`:''}</article>`}).join(''):'<div class="empty">No posts yet.</div>';
 }
 function renderPeople(){
-  $('skillF').innerHTML=[['','Everyone'],...skills.map(k=>[k,k])].map(([k,l])=>`<button type="button" data-sk="${esc(k)}" aria-pressed="${skillF===k}">${esc(l)}</button>`).join('');
-  const L=me?label(me):'';
-  $('ppl').innerHTML=people.filter(p=>!skillF||p.sk.includes(skillF)).map(p=>`<tr id="h-${people.indexOf(p)}"${label(p)===L?' class="myrow"':''}><td data-l="Helper"><b>${esc(label(p))}</b></td>
-   <td data-l="Skills">${p.sk.map(k=>`<span class="chip">${esc(k)}</span>`).join('')}</td>
-   <td data-l="Tools">${p.tl.length?p.tl.map(x=>`<div>${esc(x.t)}${x.lend?'<span class="lend">Will lend</span>':''}</div>`).join(''):'<span class="tw">Hands only</span>'}</td><td data-l="Usually free">${esc(p.av)}</td></tr>`).join('');
+  $('skillF').innerHTML=[['','Everyone'],...skillsAll().map(k=>[k,k])].map(([k,l])=>`<button type="button" data-sk="${esc(k)}" aria-pressed="${skillF===k}">${esc(l)}</button>`).join('');
+  const rows=data.helpers.map((h,i)=>[h,i]).filter(([h])=>!skillF||h.skills.includes(skillF));
+  $('ppl').innerHTML=rows.length?rows.map(([p,i])=>`<tr id="h-${i}"${me&&p.id===me.id?' class="myrow"':''}><td data-l="Helper"><b>${esc(p.label)}</b>${p.isAdmin?' <span class="tw">· admin</span>':''}</td>
+   <td data-l="Skills">${p.skills.map(k=>`<span class="chip">${esc(k)}</span>`).join('')}</td>
+   <td data-l="Tools">${p.tools.length?p.tools.map(x=>`<div>${esc(x.t)}${x.lend?'<span class="lend">Will lend</span>':''}</div>`).join(''):'<span class="tw">Hands only</span>'}</td><td data-l="Usually free">${esc(p.free)}</td></tr>`).join(''):`<tr><td class="tw">${data.helpers.length?'Nobody with that skill yet.':'No helpers yet.'}</td><td></td><td></td><td></td></tr>`;
 }
 function renderMe(){
-  if(!me){$('meBox').innerHTML=`<div class="panel"><h3>Who are you?</h3><p>Pick your name to see and edit your info.</p><div><button class="btn" type="button" data-me="pick">Pick my name</button></div></div>`;return}
-  const left=skills.filter(k=>!me.sk.includes(k));
+  if(!me){$('meBox').innerHTML=`<div class="panel"><h3>Who are you?</h3><p>Pick your name and type your PIN to see and edit your info.</p><div><button class="btn" type="button" data-me="pick">Pick my name</button></div></div>`;return}
+  const left=skillsAll().filter(k=>!me.skills.includes(k));
   $('meBox').innerHTML=`<div class="two">
    <div>
+    ${me.adminPending?'<div class="priv" style="margin:0 0 16px">Your admin request is waiting for another admin to approve it.</div>':''}
     <div class="sec" style="padding:0 0 20px"><h3>My skills</h3>
-     ${me.sk.length?`<ul class="mine">${me.sk.map((k,i)=>`<li><b>${esc(k)}</b><button class="x" type="button" data-me="rmsk" data-i="${i}" aria-label="Remove ${esc(k)}">Remove</button></li>`).join('')}</ul>`:'<p class="tw">No skills yet.</p>'}
+     ${me.skills.length?`<ul class="mine">${me.skills.map((k,i)=>`<li><b>${esc(k)}</b><button class="x" type="button" data-me="rmsk" data-i="${i}" aria-label="Remove ${esc(k)}">Remove</button></li>`).join('')}</ul>`:'<p class="tw">No skills yet.</p>'}
      <form class="addrow" id="meSkill" style="margin-top:10px"><select id="meSkillPick" aria-label="Skill to add">${left.map(k=>`<option>${esc(k)}</option>`).join('')}</select>
       <input type="text" id="meSkillOther" placeholder="Or type your own" aria-label="Or type your own skill"><button class="btn2" type="submit">Add skill</button></form></div>
     <div class="sec" style="padding:0"><h3>My tools</h3>
-     ${me.tl.length?`<ul class="mine">${me.tl.map((x,i)=>`<li><b>${esc(x.t)}</b><label><input type="checkbox" data-me="lend" data-i="${i}"${x.lend?' checked':''}> Willing to lend</label><button class="x" type="button" data-me="rmtl" data-i="${i}" aria-label="Remove ${esc(x.t)}">Remove</button></li>`).join('')}</ul>`:'<p class="tw">No tools yet.</p>'}
+     ${me.tools.length?`<ul class="mine">${me.tools.map((x,i)=>`<li><b>${esc(x.t)}</b><label><input type="checkbox" data-me="lend" data-i="${i}"${x.lend?' checked':''}> Willing to lend</label><button class="x" type="button" data-me="rmtl" data-i="${i}" aria-label="Remove ${esc(x.t)}">Remove</button></li>`).join('')}</ul>`:'<p class="tw">No tools yet.</p>'}
      <form class="addrow" id="meTool" style="margin-top:10px"><input type="text" id="meToolName" placeholder="e.g. Cordless drill" aria-label="Tool name"><label><input type="checkbox" id="meToolLend"> Willing to lend</label><button class="btn2" type="submit">Add tool</button></form></div>
    </div>
-   <div class="panel"><h3>Contact info</h3><p style="margin:0">Your name, email, phone, street address and preferred contact methods (email, text or both) are private and never shown on this site.</p><p style="margin:0">To change them, use the <b>Edit my sign-up</b> link that was emailed to you when you joined, or ask Will E.</p></div>
+   <form class="panel" id="meContact"><h3>Contact info</h3><p style="margin:0" class="tw">Private. Only admins can see this.</p>
+    <label for="mEmail">Email</label><input id="mEmail" type="email" value="${esc(me.email)}">
+    <label for="mMobile">Mobile phone</label><input id="mMobile" type="tel" value="${esc(me.mobile)}">
+    <label for="mAddress">Street address</label><input id="mAddress" value="${esc(me.address)}">
+    <label for="mFree">Usually free</label><input id="mFree" value="${esc(me.free)}">
+    <div class="checks"><label><input type="checkbox" name="mContact" value="Email"${me.contact.includes('Email')?' checked':''}> Email me</label><label><input type="checkbox" name="mContact" value="Text"${me.contact.includes('Text')?' checked':''}> Text me</label></div>
+    <div><button class="btn2" type="submit">Save contact info</button></div>
+    <p class="tw" style="margin:0">To change your name or PIN, ask an admin.</p></form>
   </div>`;
 }
 function renderTools(){
-  const rows=[...churchTools.map(t=>({t,o:'Church shed'})),...people.flatMap(p=>p.tl.filter(x=>x.lend).map(x=>({t:x.t,o:label(p)})))];
-  $('tl').innerHTML=rows.map(x=>`<tr><td data-l="Tool"><b>${esc(x.t)}</b></td><td data-l="Belongs to">${esc(x.o)}</td></tr>`).join('');
+  const rows=[...data.churchTools.map(x=>({t:x.t,o:'Church'+(x.where?' ('+x.where+')':'')})),...data.helpers.flatMap(p=>p.tools.filter(x=>x.lend).map(x=>({t:x.t,o:p.label})))];
+  $('tl').innerHTML=rows.length?rows.map(x=>`<tr><td data-l="Tool"><b>${esc(x.t)}</b></td><td data-l="Belongs to">${esc(x.o)}</td></tr>`).join(''):'<tr><td class="tw">No tools on the shelf yet.</td><td></td></tr>';
 }
-function renderSignup(){$('formBox').innerHTML=FORM_URL?`<iframe class="formframe" src="${FORM_URL}" title="Helper sign-up form" loading="lazy">Loading the form…</iframe>`:`<div class="panel"><h3>Sign-up form coming soon</h3><p>The Google Form will appear here. Planned questions:</p><ul class="fields"><li>Prefix (Mr., Mrs., Ms., Dr., Pastor, Rev., or type your own)</li><li>First, middle and last name</li><li>Suffix (Jr., Sr., II, III, or type your own)</li><li>Nickname (optional). On this site you'll show as your nickname if you give one, otherwise first name and last initial</li><li>Email, mobile phone and street address</li><li>Preferred contact method: email, text, or both (check all that apply)</li><li>Skills (yard work, painting, carpentry, plumbing, electrical, hauling, other)</li><li>Tools or a truck you have, and whether you're willing to lend each one</li><li>When you're usually free</li><li>Anything we should know (physical limits, etc.)</li></ul></div>`}
-function render(){renderSignup();renderTop();renderList();renderSheet();renderBoard();renderPeople();renderMe();renderTools();renderLog();$('main').classList.toggle('open',projects.some(p=>p.id===location.hash.slice(1)))}
+function renderJoin(){
+  if(!$('jSkills').children.length){
+    $('jSkills').innerHTML=baseSkills.map(k=>`<label><input type="checkbox" name="jSkill" value="${esc(k)}"> ${esc(k)}</label>`).join('');
+    for(let i=0;i<3;i++)addToolRow();
+  }
+}
+function addToolRow(){const d=document.createElement('div');d.className='toolrow';d.innerHTML='<input type="text" placeholder="e.g. Pickup truck, leaf blower" aria-label="Tool"><label><input type="checkbox"> Willing to lend</label>';$('jTools').appendChild(d)}
+function renderAdmin(){
+  if(!me||!me.isAdmin){$('adminBox').innerHTML='';return}
+  const a=data.admin||{requests:[]},waiting=data.posts.filter(p=>p.status==='Waiting');
+  const p=editing&&editing!=='new'?data.projects.find(x=>x.id===editing):null,isNew=editing==='new';
+  $('adminBox').innerHTML=`
+   <div class="adminsec" style="margin-top:0"><h3>Projects</h3>
+    ${editing?projectForm(p,isNew):`<button class="btn" type="button" data-adm="new">Start a new project</button><p class="tw">To edit a project, open it and tap "Edit project".</p>`}</div>
+   <div class="adminsec"><h3>Admin requests <small class="tw">${a.requests.length}</small></h3>
+    ${a.requests.length?a.requests.map(r=>`<div class="req"><b>${esc(r.label)}</b><span class="tw">${esc(r.name)} · ${esc(r.email)} · ${esc(r.joined)}</span>${r.id===me.id?'<span class="tw">Your own request. Another admin has to approve it.</span>':`<button class="btn" type="button" data-adm="approve" data-id="${esc(r.id)}">Approve</button><button class="btn2" type="button" data-adm="decline" data-id="${esc(r.id)}">Decline</button>`}</div>`).join(''):'<p class="tw">No requests waiting.</p>'}</div>
+   <div class="adminsec"><h3>Bulletin posts waiting <small class="tw">${waiting.length}</small></h3>
+    ${waiting.length?waiting.map(w=>`<div class="req"><b>${esc(w.title)}</b><span class="tw">by ${esc(w.by)} · ${esc(w.when)}</span><button class="btn" type="button" data-post="approve" data-i="${data.posts.indexOf(w)}">Approve and send</button><button class="btn2" type="button" data-post="decline" data-i="${data.posts.indexOf(w)}">Decline</button></div><p style="margin:6px 0 12px">${esc(w.text)}</p>`).join(''):'<p class="tw">Nothing waiting.</p>'}</div>`;
+}
+function projectForm(p,isNew){
+  const v=p||{id:data.idFormat.next||'',title:'',type:'',date:'',time:'',home:'',area:'',need:'',ins:[],nd:{tools:[],skills:[],supplies:[]},urgent:false,details:'',private:false,canSee:[],finished:false};
+  return `<form class="panel" id="projForm" style="margin-top:0"><h3>${isNew?'New project':'Edit '+esc(v.title)}</h3><div class="grid2">
+   <div><label for="fId">Project ID *</label><input id="fId" value="${esc(v.id)}" ${isNew?'':'readonly'} placeholder="${esc(data.idFormat.example)}"><div class="hint">${isNew?'Format: like '+esc(data.idFormat.example)+(data.idFormat.next?'. The next free number is filled in.':''):'The ID can\'t be changed.'}</div></div>
+   <div><label for="fTitle">Title *</label><input id="fTitle" value="${esc(v.title)}"></div>
+   <div><label for="fType">Type</label><input id="fType" list="fTypes" value="${esc(v.type)}"><datalist id="fTypes">${projectTypes.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></div>
+   <div><label for="fNeed">Helpers needed</label><input id="fNeed" type="number" min="0" value="${esc(v.need||'')}"></div>
+   <div><label for="fDate">Date</label><input id="fDate" value="${esc(v.date)}" placeholder="e.g. Sat, Jan 23"></div>
+   <div><label for="fTime">Time</label><input id="fTime" value="${esc(v.time)}" placeholder="e.g. 9 AM to noon"></div>
+   <div><label for="fHome">For</label><input id="fHome" value="${esc(v.home)}" placeholder="e.g. the Millers, or Church grounds"><div class="hint">No street addresses here. This shows to everyone who can see the project.</div></div>
+   <div><label for="fArea">Area</label><input id="fArea" value="${esc(v.area)}" placeholder="e.g. Anderson Twp"></div>
+   <div class="wide"><label for="fIns">Instructions (one step per line)</label><textarea id="fIns">${esc(v.ins.join('\n'))}</textarea></div>
+   <div><label for="fTools">Tools needed (separate with commas)</label><input id="fTools" value="${esc(v.nd.tools.join(', '))}"></div>
+   <div><label for="fSkills">Skills needed</label><input id="fSkills" value="${esc(v.nd.skills.join(', '))}"></div>
+   <div class="wide"><label for="fSupplies">Supplies needed</label><input id="fSupplies" value="${esc(v.nd.supplies.join(', '))}"></div>
+   <div class="wide"><label for="fDetails">Private details for signed-up helpers</label><textarea id="fDetails" placeholder="Street address, homeowner's phone, gate code, where to park, anything else">${esc(v.details||'')}</textarea><div class="hint">Only admins can see this. Helpers never see it on the dashboard. Use "Email details to helpers" on the project to send it to everyone signed up.</div></div>
+   ${isNew?'<div class="wide"><label for="fTasks">First tasks (one per line)</label><textarea id="fTasks"></textarea></div>':''}
+   <div class="wide checks"><label><input type="checkbox" id="fUrgent"${v.urgent?' checked':''}> Urgent need</label><div class="hint">Urgent projects show a red "Urgent need" badge and move to the top of the list until they are finished.</div></div>
+   <fieldset class="fset wide"><legend>Who can see it</legend><div class="checks"><label><input type="checkbox" id="fPrivate"${v.private?' checked':''}> Private project</label></div>
+    <div id="fSeeBox"${v.private?'':' hidden'}><p class="hint">All admins can always see private projects. Also let these helpers see it:</p><div class="checks">${data.helpers.filter(h=>!h.isAdmin).map(h=>`<label><input type="checkbox" name="fSee" value="${esc(h.label)}"${v.canSee.includes(h.label)?' checked':''}> ${esc(h.label)}</label>`).join('')||'<span class="tw">No helpers yet.</span>'}</div></div></fieldset>
+   ${isNew?'':`<div class="wide checks"><label><input type="checkbox" id="fFinished"${v.finished?' checked':''}> Mark the whole project finished</label></div>`}
+  </div><p class="err" id="fErr" hidden></p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit">${isNew?'Start project':'Save changes'}</button><button class="btn2" type="button" data-adm="cancel">Cancel</button></div></form>`;
+}
+function render(){renderJoin();renderTop();renderList();renderSheet();renderBoard();renderPeople();renderMe();renderTools();renderAdmin();renderLog();$('main').classList.toggle('open',data.projects.some(p=>p.id===location.hash.slice(1)))}
 
-let pending=null,draft={};
-function ask(what,apply,keep){pending={what,apply,keep};if(!me){openNames(true);return}showOk()}
-function showOk(){$('okWhat').textContent=pending.what;$('okWho').textContent=label(me);$('okDlg').classList.add('on');$('okYes').focus()}
-function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)}
+// ---------- Saving: pick name, PIN, then yes/no ----------
+let pending=null,draft={},picked=null;
+function ask(what,action,extra,keep){pending={what,action,extra,keep};if(!me){openNames(true);return}showOk()}
+function showOk(){$('okWhat').textContent=pending.what;$('okWho').textContent=me.label;$('okErr').hidden=true;$('okYes').disabled=false;$('okYes').textContent='Yes, save';$('okDlg').classList.add('on');$('okYes').focus()}
+function toast(t,long){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),long?5000:2200)}
 function openNames(forSave){
   $('nameP').textContent=forSave?'Before we save, who is making this change?':'Pick your name so the team knows who made each change.';
-  $('nameQ').value='';$('notMsg').hidden=true;drawNames();$('nameDlg').classList.add('on');$('nameQ').focus()}
+  $('step1').hidden=false;$('step2').hidden=true;$('nameQ').value='';$('notMsg').hidden=true;drawNames();$('nameDlg').classList.add('on');$('nameQ').focus()}
 function drawNames(){
   const q=$('nameQ').value.trim().toLowerCase();
-  $('names').innerHTML=people.map((p,i)=>[p,i]).filter(([p])=>!q||full(p).toLowerCase().includes(q)).map(([p,i])=>`<button type="button" data-n="${i}"><b>${esc(label(p))}</b></button>`).join('')||'<p>No match. Try a first name.</p>'}
+  $('names').innerHTML=data.helpers.map((p,i)=>[p,i]).filter(([p])=>!q||p.label.toLowerCase().includes(q)).map(([p,i])=>`<button type="button" data-n="${i}"><b>${esc(p.label)}</b></button>`).join('')||(data.helpers.length?'<p>No match. Try a first name.</p>':'<p>No helpers have joined yet.</p>')}
+function closeNames(){$('nameDlg').classList.remove('on');pending=null}
 $('nameQ').addEventListener('input',drawNames);
-$('names').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;me=people[+b.dataset.n];$('nameDlg').classList.remove('on');render();if(pending)showOk();else toast('Welcome, '+(me.n||me.f)+'!')});
+$('names').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;picked=data.helpers[+b.dataset.n];
+  $('pinWho').textContent=picked.label;$('step1').hidden=true;$('step2').hidden=false;$('pinErr').hidden=true;$('pinIn').value='';$('pinIn').focus()});
+$('step2').addEventListener('submit',async e=>{e.preventDefault();const pin=$('pinIn').value.trim();if(!pin)return;
+  $('pinGo').disabled=true;$('pinErr').hidden=true;
+  try{const j=await call('load',{id:picked.id,pin});saveAuth({id:picked.id,pin});take(j);$('nameDlg').classList.remove('on');if(pending)showOk();else toast('Welcome, '+me.label+'!')}
+  catch(err){$('pinErr').textContent=err.message;$('pinErr').hidden=false}
+  $('pinGo').disabled=false});
+$('forgot').addEventListener('click',async()=>{try{const j=await call('forgotPin',{id:picked.id,pin:''});$('pinErr').textContent='We emailed your PIN to '+j.sentTo+'.';$('pinErr').hidden=false;$('pinErr').style.color='var(--ok)'}
+  catch(err){$('pinErr').style.color='';$('pinErr').textContent=err.message;$('pinErr').hidden=false}});
+$('pinBack').addEventListener('click',()=>{$('step2').hidden=true;$('step1').hidden=false;$('pinErr').style.color='';$('nameQ').focus()});
+$('nameClose').addEventListener('click',closeNames);
 $('notListed').addEventListener('click',()=>{$('notMsg').hidden=false});
-$('toSignup').addEventListener('click',()=>{$('nameDlg').classList.remove('on')});
-$('switchBtn').addEventListener('click',()=>{pending=null;openNames(false)});
-$('okSwitch').addEventListener('click',()=>{$('okDlg').classList.remove('on');openNames(true)});
-$('okYes').addEventListener('click',()=>{const by=label(me);pending.apply(by);log.unshift({by,what:pending.logTxt||pending.what.replace(/^./,c=>c.toLowerCase()),when:nowTxt()});pending=null;draft={};$('okDlg').classList.remove('on');render();toast('Saved')});
-$('okNo').addEventListener('click',()=>{$('okDlg').classList.remove('on');const k=pending&&pending.keep;pending=null;if(k){render();for(const [id,v] of Object.entries(draft)){const el=$(id);if(el)el.value=v}const el=$(k);if(el)el.focus()}else toast('Nothing saved')});
+$('toSignup').addEventListener('click',()=>{closeNames()});
+$('switchBtn').addEventListener('click',()=>{pending=null;if(me){me=null;saveAuth(null);if(view==='admin')view='projects';refresh()}openNames(false)});
+$('okSwitch').addEventListener('click',()=>{$('okDlg').classList.remove('on');me=null;saveAuth(null);openNames(true)});
+$('okYes').addEventListener('click',async()=>{
+  $('okYes').disabled=true;$('okYes').textContent='Saving…';$('okErr').hidden=true;
+  try{const j=await call(pending.action,pending.extra);const after=pending.after,mailed=pending.action==='emailCrew';pending=null;draft={};$('okDlg').classList.remove('on');take(j);if(after)after();toast(mailed?'Emailed':'Saved')}
+  catch(err){$('okErr').textContent=err.message;$('okErr').hidden=false;$('okYes').disabled=false;$('okYes').textContent='Try again'}});
+$('okNo').addEventListener('click',()=>{$('okDlg').classList.remove('on');const k=pending&&pending.keep;pending=null;if(k){for(const [id,v] of Object.entries(draft)){const el=$(id);if(el)el.value=v}const el=$(k);if(el)el.focus()}else toast('Nothing saved')});
 
+// ---------- Search box and tabs ----------
 $('q').addEventListener('input',showResults);
 $('q').addEventListener('focus',showResults);
 $('q').addEventListener('keydown',e=>{if(e.key==='Escape'){$('q').value='';$('results').hidden=true}if(e.key==='Enter'&&found.length){e.preventDefault();goTo(found[0])}if(e.key==='ArrowDown'){const b=$('results').querySelector('.res');if(b){e.preventDefault();b.focus()}}});
@@ -471,38 +1241,101 @@ document.addEventListener('click',e=>{if(!e.target.closest('.search'))$('results
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b){view=b.dataset.view;location.hash=view==='projects'?'':view;render()}});
 $('filters').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;render()}});
 $('skillF').addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(b){skillF=b.dataset.sk;render()}});
-$('postForm').addEventListener('submit',e=>{e.preventDefault();const t=$('postTitle').value.trim(),v=$('postText').value.trim();if(!t||!v)return;draft.postTitle=t;draft.postText=v;
-  ask(`Post "${t}" to the bulletin board (it will be sent to helpers after admin approval)`,by=>{posts.push({by,when:nowTxt(),title:t,text:v});$('postTitle').value='';$('postText').value=''},'postTitle')});
+$('list').addEventListener('click',e=>{if(e.target.id==='retry'){refresh();return}const b=e.target.closest('[data-p]');if(b){cur=b.dataset.p;location.hash=cur;render();if(innerWidth<=860)scrollTo(0,$('main').offsetTop)}});
+$('backBtn').addEventListener('click',()=>{location.hash='';render()});
+
+// ---------- Bulletin ----------
+$('postForm').addEventListener('submit',e=>{e.preventDefault();const t=$('postTitle').value.trim(),v=$('postText').value.trim(),pj=$('postProj').value;if(!t||!v){toast('Please add a headline and a message');return}draft.postTitle=t;draft.postText=v;
+  ask(`Post "${t}" to the bulletin board (an admin approves it before it goes out)`,'post',{title:t,text:v,projectId:pj},'postTitle');pending.after=()=>{$('postTitle').value='';$('postText').value='';$('postProj').value=''}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-post]');if(!b)return;const p=data.posts[+b.dataset.i],d=b.dataset.post;
+  const words={approve:`Approve "${p.title}" and email it to helpers`,decline:`Decline the post "${p.title}"`,pin:`Pin "${p.title}" to the top`,unpin:`Unpin "${p.title}"`};
+  ask(words[d],'decidePost',{postId:p.id,decision:d})});
+
+// ---------- My info ----------
 $('meBox').addEventListener('click',e=>{const b=e.target.closest('[data-me]');if(!b)return;const i=+b.dataset.i;
   if(b.dataset.me==='pick')openNames(false);
-  if(b.dataset.me==='rmsk'){const k=me.sk[i];ask(`Remove "${k}" from your skills`,()=>{me.sk=me.sk.filter(x=>x!==k)})}
-  if(b.dataset.me==='rmtl'){const t=me.tl[i];ask(`Remove "${t.t}" from your tools`,()=>{me.tl=me.tl.filter(x=>x!==t)})}});
-$('meBox').addEventListener('change',e=>{const c=e.target.closest('[data-me="lend"]');if(!c)return;const t=me.tl[+c.dataset.i],v=c.checked;c.checked=!v;
-  ask(v?`Mark your ${t.t} as willing to lend`:`Mark your ${t.t} as not available to lend`,()=>{t.lend=v})});
+  if(b.dataset.me==='rmsk'){const k=me.skills[i];ask(`Remove "${k}" from your skills`,'updateMe',{form:{skills:me.skills.filter(x=>x!==k)},what:`removed the skill ${k}`})}
+  if(b.dataset.me==='rmtl'){const t=me.tools[i];ask(`Remove "${t.t}" from your tools`,'updateMe',{form:{tools:me.tools.filter(x=>x!==t)},what:`removed the tool ${t.t}`})}});
+$('meBox').addEventListener('change',e=>{const c=e.target.closest('[data-me="lend"]');if(!c)return;const i=+c.dataset.i,t=me.tools[i],v=c.checked;c.checked=!v;
+  ask(v?`Mark your ${t.t} as willing to lend`:`Mark your ${t.t} as not available to lend`,'updateMe',{form:{tools:me.tools.map((x,j)=>j===i?{t:x.t,lend:v}:x)},what:`marked their ${t.t} as ${v?'willing to lend':'not for lending'}`})});
 $('meBox').addEventListener('submit',e=>{e.preventDefault();
-  if(e.target.id==='meSkill'){const k=$('meSkillOther').value.trim()||$('meSkillPick').value;if(!k)return;if(me.sk.includes(k)){toast('Already on your list');return}
-    ask(`Add "${k}" to your skills`,()=>{me.sk.push(k);if(!skills.includes(k))skills.push(k)})}
+  if(e.target.id==='meSkill'){const k=$('meSkillOther').value.trim()||$('meSkillPick').value;if(!k)return;if(me.skills.includes(k)){toast('Already on your list');return}
+    ask(`Add "${k}" to your skills`,'updateMe',{form:{skills:[...me.skills,k]},what:`added the skill ${k}`})}
   if(e.target.id==='meTool'){const v=$('meToolName').value.trim(),l=$('meToolLend').checked;if(!v)return;draft.meToolName=v;
-    ask(`Add "${v}" to your tools${l?' (willing to lend)':''}`,()=>{me.tl.push({t:v,lend:l})},'meToolName')}});
-$('list').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){cur=b.dataset.p;location.hash=cur;render();if(innerWidth<=860)scrollTo(0,$('main').offsetTop)}});
-$('backBtn').addEventListener('click',()=>{location.hash='';render()});
+    ask(`Add "${v}" to your tools${l?' (willing to lend)':''}`,'updateMe',{form:{tools:[...me.tools,{t:v,lend:l}]},what:`added the tool ${v}`},'meToolName')}
+  if(e.target.id==='meContact'){const f={email:$('mEmail').value.trim(),mobile:$('mMobile').value.trim(),address:$('mAddress').value.trim(),free:$('mFree').value.trim(),contact:[...document.querySelectorAll('[name=mContact]:checked')].map(x=>x.value)};
+    if(!/^\S+@\S+\.\S+$/.test(f.email)){toast('Please check your email address');return}
+    ask('Update your contact info','updateMe',{form:f,what:'updated their contact info'})}});
+
+// ---------- Projects, tasks, notes ----------
 $('sheet').addEventListener('click',e=>{
-  const b=e.target.closest('[data-act]');if(!b)return;const p=projects.find(x=>x.id===cur),t=p.tasks[+b.dataset.i];
-  if(b.dataset.act==='join')ask(`Sign up for "${p.title}" on ${p.date}`,by=>{if(!p.crew.includes(by))p.crew.push(by)});
-  if(b.dataset.act==='leave')ask(`Take yourself off "${p.title}"`,by=>{p.crew=p.crew.filter(c=>c!==by);p.tasks.forEach(x=>{if(x.by===by&&!x.done)x.by=''})});
-  if(b.dataset.act==='claim')ask(`Claim the task "${t.text}"`,by=>{t.by=by;if(!p.crew.includes(by))p.crew.push(by)});
-  if(b.dataset.act==='done')ask(t.done?`Mark "${t.text}" as not done`:`Mark "${t.text}" as done`,by=>{t.done=!t.done;t.doneBy=t.done?by:'';if(t.done&&!t.by)t.by=by});
+  const b=e.target.closest('[data-act]');if(!b)return;const p=data.projects.find(x=>x.id===cur),t=p.tasks[+b.dataset.i];
+  if(b.dataset.act==='join')ask(`Sign up for "${p.title}"${p.date?' on '+p.date:''}`,'joinProject',{pid:p.id});
+  if(b.dataset.act==='leave')ask(`Take yourself off "${p.title}"`,'leaveProject',{pid:p.id});
+  if(b.dataset.act==='claim')ask(`Claim the task "${t.text}"`,'claimTask',{tid:t.id});
+  if(b.dataset.act==='done')ask(t.done?`Mark "${t.text}" as not done`:`Mark "${t.text}" as done`,'toggleDone',{tid:t.id});
+  if(b.dataset.act==='mailcrew'){if(!p.details){toast('Add the private details first (Edit project)');return}
+    ask(`Email the private details for "${p.title}" to the ${p.crew.length} signed-up ${p.crew.length===1?'helper':'helpers'} (${p.crew.join(', ')})`,'emailCrew',{pid:p.id});return}
+  if(b.dataset.act==='edit'){editing=p.id;view='admin';location.hash='admin';render();scrollTo(0,$('adminBox').offsetTop-20)}
 });
 $('sheet').addEventListener('submit',e=>{
-  e.preventDefault();const p=projects.find(x=>x.id===cur);
-  if(e.target.dataset.form==='task'){const v=$('newTask').value.trim();if(!v)return;draft.newTask=v;ask(`Add the task "${v}" to ${p.title}`,()=>p.tasks.push(T(v)),'newTask')}
-  if(e.target.dataset.form==='note'){const v=$('newNote').value.trim();if(!v)return;draft.newNote=v;ask(`Add this note to ${p.title}: "${v}"`,by=>p.notes.push({by,when:nowTxt(),text:v}),'newNote')}
+  e.preventDefault();const p=data.projects.find(x=>x.id===cur);
+  if(e.target.dataset.form==='task'){const v=$('newTask').value.trim();if(!v)return;draft.newTask=v;ask(`Add the task "${v}" to ${p.title}`,'addTask',{pid:p.id,text:v},'newTask')}
+  if(e.target.dataset.form==='note'){const v=$('newNote').value.trim();if(!v)return;draft.newNote=v;ask(`Add this note to ${p.title}: "${v}"`,'addNote',{pid:p.id,text:v},'newNote')}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('okDlg').classList.contains('on'))$('okNo').click()});
-const route=()=>{const h=location.hash.slice(1);if(projects.some(p=>p.id===h)){cur=h;view='projects'}else if(views.some(v=>v[0]===h))view=h;else if(!h)view='projects'};
+
+// ---------- Admin ----------
+$('adminBox').addEventListener('click',e=>{const b=e.target.closest('[data-adm]');if(!b)return;const a=b.dataset.adm;
+  if(a==='new'){editing='new';render();$('fTitle').focus()}
+  if(a==='cancel'){editing=null;render()}
+  if(a==='approve'||a==='decline'){const r=data.admin.requests.find(x=>x.id===b.dataset.id);ask(`${a==='approve'?'Approve':'Decline'} ${r.label} (${r.name}) as an admin`,'decideAdmin',{hid:r.id,decision:a})}});
+$('adminBox').addEventListener('change',e=>{if(e.target.id==='fPrivate')$('fSeeBox').hidden=!e.target.checked});
+$('adminBox').addEventListener('submit',e=>{e.preventDefault();if(e.target.id!=='projForm')return;
+  const isNew=editing==='new',err=m=>{$('fErr').textContent=m;$('fErr').hidden=false};
+  const f={isNew,id:$('fId').value.trim().toUpperCase(),title:$('fTitle').value.trim(),type:$('fType').value.trim(),need:$('fNeed').value.trim(),date:$('fDate').value.trim(),time:$('fTime').value.trim(),home:$('fHome').value.trim(),area:$('fArea').value.trim(),
+    ins:lines($('fIns').value),tools:splitList($('fTools').value),skills:splitList($('fSkills').value),supplies:splitList($('fSupplies').value),tasks:isNew?lines($('fTasks').value):[],
+    urgent:$('fUrgent').checked,details:$('fDetails').value.trim(),private:$('fPrivate').checked,canSee:[...document.querySelectorAll('[name=fSee]:checked')].map(x=>x.value),finished:!isNew&&$('fFinished').checked};
+  if(!f.title)return err('Please give the project a title.');
+  if(isNew&&data.idFormat.pattern&&!new RegExp(data.idFormat.pattern).test(f.id))return err('The Project ID should look like '+data.idFormat.example+'.');
+  if(isNew&&data.projects.some(p=>p.id===f.id))return err('Project ID '+f.id+' is already used.');
+  ask(isNew?`Start the project ${f.id}: "${f.title}"${f.urgent?' (urgent need)':''}${f.private?' (private)':''}`:`Save changes to ${f.id}: "${f.title}"`,'saveProject',{form:f});
+  pending.after=()=>{editing=null;cur=f.id;view='projects';location.hash=f.id;render()}});
+
+// ---------- Join the team ----------
+const other=(sel,box)=>{$(sel).addEventListener('change',()=>{$(box).hidden=$(sel).value!=='other'})};other('jPrefix','jPrefixO');other('jSuffix','jSuffixO');
+$('jMoreTool').addEventListener('click',addToolRow);
+$('joinForm').addEventListener('submit',async e=>{e.preventDefault();const err=m=>{$('jErr').textContent=m;$('jErr').hidden=false;$('jErr').scrollIntoView({block:'center'})};$('jErr').hidden=true;
+  const pick=(s,o)=>$(s).value==='other'?$(o).value.trim():$(s).value;
+  const f={prefix:pick('jPrefix','jPrefixO'),suffix:pick('jSuffix','jSuffixO'),first:$('jFirst').value.trim(),middle:$('jMiddle').value.trim(),last:$('jLast').value.trim(),nickname:$('jNick').value.trim(),
+    email:$('jEmail').value.trim(),mobile:$('jMobile').value.trim(),address:$('jAddress').value.trim(),contact:[...document.querySelectorAll('[name=jContact]:checked')].map(x=>x.value),
+    skills:[...document.querySelectorAll('[name=jSkill]:checked')].map(x=>x.value).concat(splitList($('jSkillO').value)),
+    tools:[...$('jTools').querySelectorAll('.toolrow')].map(r=>({t:r.querySelector('[type=text]').value.trim(),lend:r.querySelector('[type=checkbox]').checked})).filter(x=>x.t),
+    free:$('jFree').value.trim(),notes:$('jNotes').value.trim(),pin:$('jPin').value.trim(),admin:$('jAdmin').checked};
+  if(!f.first||!f.last)return err('Please fill in your first and last name.');
+  if(!/^\S+@\S+\.\S+$/.test(f.email))return err('Please check your email address.');
+  if(!/^[A-Za-z0-9]{4,6}$/.test(f.pin))return err('Your PIN must be 4 to 6 letters or numbers (no spaces or symbols).');
+  if(f.pin!==$('jPin2').value.trim())return err('The two PINs don\'t match.');
+  $('jGo').disabled=true;$('jGo').textContent='Joining…';
+  try{const j=await call('signup',{id:'',pin:'',form:f});saveAuth({id:j.me.id,pin:f.pin});take(j);$('joinForm').reset();$('jTools').innerHTML='';for(let i=0;i<3;i++)addToolRow();
+    view='projects';location.hash='';render();scrollTo(0,0);toast(j.me.adminPending?'Welcome, '+j.me.label+'! Your admin request was sent for approval.':j.me.isAdmin?'Welcome, '+j.me.label+'! You are the first admin.':'Welcome to the team, '+j.me.label+'!',true)}
+  catch(e2){err(e2.message)}
+  $('jGo').disabled=false;$('jGo').textContent='Join the team'});
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('okDlg').classList.contains('on'))$('okNo').click();else if($('nameDlg').classList.contains('on'))closeNames()}});
+const route=()=>{const h=location.hash.slice(1);if(data.projects.some(p=>p.id===h)){cur=h;view='projects'}else if(views().some(v=>v[0]===h))view=h;else if(!h)view='projects'};
 addEventListener('hashchange',()=>{route();render()});
-route();
-render();if(view!=='signup')openNames(false);
+
+async function refresh(){
+  try{take(await call('load'))}
+  catch(e){if(auth){saveAuth(null);me=null;try{take(await call('load'));return}catch(e2){}}loadErr=e.message;render()}
+  route();render();
+}
+document.title=GROUP.name;$('siteName').textContent=GROUP.name;$('siteTag').textContent=GROUP.tag;$('siteTag').hidden=!GROUP.tag;
+$('footText').innerHTML=esc('Part of the '+GROUP.parent+'. Questions? Ask ')+'<b>'+esc(GROUP.contact)+'</b>'+esc(', '+GROUP.contactRole+'.');
+try{auth=JSON.parse(sessionStorage.getItem('hn_sample_auth')||'null')}catch(e){}
+const startHash=location.hash.slice(1);
+render();
+if(SCRIPT_URL)refresh().then(()=>{if(startHash&&data.projects.some(p=>p.id===startHash)){cur=startHash;view='projects';render()}});
 }
 </script>
 </body>
